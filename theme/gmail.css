@@ -261,7 +261,7 @@
   & .aeN[role=navigation] { background: transparent; }
   /* Compose fills the toolbar card's band (48px from the header down), and the first folder
      starts level with the tabs. */
-  & .aeN .z0 { height: auto; margin: 0 0 8px; }
+  & :is(.aeN, .aqn) .z0 { height: auto; margin: 0 0 8px; }
   & .T-I-KE {
     justify-content: center;
     height: 48px;
@@ -322,15 +322,40 @@
   & .aim .qj.aEe:not([style*="background"]) { background-color: var(--gt-tone); } /* labels are masks already */
   /* "Více", the "Štítky" heading and its "+" on the folders' columns: icons at 90px, names
      at 128px, counts ending at 274px. */
-  & .aeN .n4 { padding-left: 34px; }
-  & .aeN .aAw { box-sizing: border-box; width: auto; max-width: none; padding: 8px 38px 0 34px; } /* in a 256px column */
-  & .aeN .aAw .aAv {                                    /* "Štítky" */
+  & :is(.aeN, .aqn) .n4 { padding-left: 34px; }
+  & :is(.aeN, .aqn) .aAw { box-sizing: border-box; width: auto; max-width: none; padding: 8px 38px 0 34px; } /* in a 256px column */
+  & :is(.aeN, .aqn) .aAw .aAv {                                    /* "Štítky" */
     color: var(--gt-fg3);
     font: 700 11px/1 var(--gt-mono);
     letter-spacing: .1em;
     text-transform: uppercase;
   }
-  & .aeN .CJ { color: var(--gt-fg2); }
+  & :is(.aeN, .aqn) .CJ { color: var(--gt-fg2); }
+
+  /* ---------- Mail, Chat and Meet rail ----------
+     With Google Chat on (always on Workspace accounts) Gmail adds a 68px rail of its own
+     apps, and the folders move to a column of their own (.aqn). The rail's top cap and
+     the list's sheet (.Tm.aeJ) come in Gmail's light colors. */
+  & .aeN.a6o::before { background: transparent; }
+  & .Tm.aeJ { background: transparent; }
+  & .aeN.a6o .apW { color: var(--gt-fg3); font: 600 11px/16px var(--gt-font); }
+  & .aeN.a6o .Xa:hover .apW { color: var(--gt-fg); }
+  & .aeN.a6o .V6 { border-radius: 999px; background: transparent; }
+  & .aeN.a6o .V6:hover { background: color-mix(in oklab, var(--gt-fg) 9%, transparent); }
+  & .aeN.a6o .V6::before { filter: invert(1) brightness(.85); }
+  & .aeN.a6o .Xa.apV .V6 { background: color-mix(in oklab, var(--gt-accent) 20%, transparent); }
+  & .aeN.a6o .Xa.apV .V6::before { filter: none; background: var(--gt-accent); mask: var(--gt-mark); }
+  & .aeN.a6o .Xa.apV .apW { color: var(--gt-fg); font-weight: 700; }
+  /* The Chat status ("Aktivní") beside settings. */
+  & header#gb .lJradf { border-radius: var(--gt-r); background: transparent; box-shadow: inset 0 0 0 1px var(--gt-line); }
+  & header#gb .lJradf:hover { box-shadow: inset 0 0 0 1px var(--gt-line-strong); }
+  & header#gb .lJradf .C2Qm1d { color: var(--gt-fg2); }
+  & .aeN.a6o .XU:not(:empty) {
+    border-radius: 999px;
+    background: var(--gt-accent);
+    color: var(--gt-on-accent);
+    font: 700 10px/20px var(--gt-mono);
+  }
 
   /* ---------- App rail: Gmail's side panel moves to the left edge ---------- */
   & .bkL > .nH:has(> .aUx) { order: -1; }
@@ -529,9 +554,9 @@
   & [gh=tl] > .Nu.S3 { height: auto !important; max-height: none; background: transparent; }
   /* Gmail sizes the conversation by inline width; the pane's own width rules instead, and
      a long unbreakable line inside a message must not stretch it. */
-  & .Nu.S3 .ao8 { width: auto !important; }
-  & .Nu.S3 .aia > div { flex: 1 1 auto; min-width: 0; }
-  & .Nu.S3 :is(.ao9, .a98, .aHU) { min-width: 0; } /* Gmail holds the conversation at 500px or more */
+  & :is(.Nu.S3, [role=main] > .g.id) .ao8 { width: auto !important; }
+  & :is(.Nu.S3, [role=main] > .g.id) .aia > div { flex: 1 1 auto; min-width: 0; }
+  & :is(.Nu.S3, [role=main] > .g.id) :is(.ao9, .a98, .aHU) { min-width: 0; } /* Gmail holds the conversation at 500px or more */
   & [role=main]:has(> [gh=tl] > .Nu.S3):has(> .aKh) {
     position: relative;
     anchor-scope: --gt-list;
@@ -742,7 +767,7 @@
   & .ar.as .av { color: var(--gt-fg2) !important; font-size: 11px; font-weight: 600; }
 
   /* Search terms: a tint of the accent under the text's own color, not Gmail's yellow. */
-  & :is(tr.zA, .Nu.S3) .il {
+  & :is(tr.zA, .Nu.S3, [role=main] > .g.id) .il {
     margin: 0 -2px;
     padding: 0 2px;
     border-radius: 4px;
@@ -770,10 +795,10 @@
   & .Nu.tf [role=contentinfo], & .Nu.tf [role=contentinfo] * { color: var(--gt-fg3); font-size: 12px; }
 
   /* ---------- Reading pane: the subject, then each message as a card ---------- */
-  & .Nu.S3 .apa, & .Nu.S3 .apa * { color: var(--gt-fg3); }
+  & :is(.Nu.S3, [role=main] > .g.id) .apa, & :is(.Nu.S3, [role=main] > .g.id) .apa * { color: var(--gt-fg3); }
   /* No conversation open: the pane is an empty card with the app mark, centered in the
      space above Gmail's footer (102px with its margin). */
-  & .Nu.S3 .apa {
+  & :is(.Nu.S3, [role=main] > .g.id) .apa {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -781,11 +806,11 @@
     border-radius: var(--gt-r-card);
     background: var(--gt-bg);
   }
-  & .Nu.S3 .apb { padding: 0 0 102px; }
-  & .Nu.S3 .apc { margin-top: 32px; }
-  & .Nu.S3 .aiC { background: var(--gt-line-strong); }   /* the storage meter */
-  & .Nu.S3 .aiA { background: var(--gt-place); }
-  & .Nu.S3 .apb::before {
+  & :is(.Nu.S3, [role=main] > .g.id) .apb { padding: 0 0 102px; }
+  & :is(.Nu.S3, [role=main] > .g.id) .apc { margin-top: 32px; }
+  & :is(.Nu.S3, [role=main] > .g.id) .aiC { background: var(--gt-line-strong); }   /* the storage meter */
+  & :is(.Nu.S3, [role=main] > .g.id) .aiA { background: var(--gt-place); }
+  & :is(.Nu.S3, [role=main] > .g.id) .apb::before {
     content: "";
     display: block;
     width: 48px;
@@ -794,50 +819,50 @@
     background: color-mix(in oklab, var(--gt-place) 40%, var(--gt-bg));
     mask: var(--gt-mark);
   }
-  & .Nu.S3 :is(.ao9, .a98, .btDi4d, .nr.wR) { background: transparent; box-shadow: none; } /* Gmail paints these white */
+  & :is(.Nu.S3, [role=main] > .g.id) :is(.ao9, .a98, .btDi4d, .nr.wR) { background: transparent; box-shadow: none; } /* Gmail paints these white */
   /* Under a long conversation the reply bar sticks to the pane's bottom; text scrolls under it. */
-  & .Nu.S3 .btDi4d.tyMQmc { background: var(--gt-backdrop); }
+  & :is(.Nu.S3, [role=main] > .g.id) .btDi4d.tyMQmc { background: var(--gt-backdrop); }
   /* The subject card and the message cards share a 20px inset, so the subject, the avatars
      and the message's last icon line up. */
-  & .Nu.S3 .a98 > .nH:has(.ha) {
+  & :is(.Nu.S3, [role=main] > .g.id) .a98 > .nH:has(.ha) {
     margin: 0 0 8px;
     padding: 18px 20px 20px;
     border-radius: var(--gt-r-card);
     background: var(--gt-bg);
   }
-  & .Nu.S3 .byY { padding: 0; } /* Gmail indents the subject past the avatars */
+  & :is(.Nu.S3, [role=main] > .g.id) .byY { padding: 0; } /* Gmail indents the subject past the avatars */
   /* In a narrow pane the five actions go under the subject, which then has the card's width
      and no longer breaks inside words. */
-  & .Nu.S3 .a98 > .nH:has(.ha) { container: gt-subject / inline-size; }
+  & :is(.Nu.S3, [role=main] > .g.id) .a98 > .nH:has(.ha) { container: gt-subject / inline-size; }
   @container gt-subject (width < 480px) {
-    & .Nu.S3 .byY { flex-direction: column; }
-    & .Nu.S3 .byY .hj { align-self: flex-start; margin: 10px 0 -8px -8px; }
+    & :is(.Nu.S3, [role=main] > .g.id) .byY { flex-direction: column; }
+    & :is(.Nu.S3, [role=main] > .g.id) .byY .hj { align-self: flex-start; margin: 10px 0 -8px -8px; }
   }
-  & .Nu.S3 .ha { margin-left: 0; }
-  & .Nu.S3 h2.hP { color: var(--gt-fg); font-size: 22px; font-weight: 700; line-height: 30px; letter-spacing: -.015em; }
-  & .Nu.S3 .aHU { padding: 0; }
-  & .Nu.S3 .aHU [role=listitem] {
+  & :is(.Nu.S3, [role=main] > .g.id) .ha { margin-left: 0; }
+  & :is(.Nu.S3, [role=main] > .g.id) h2.hP { color: var(--gt-fg); font-size: 22px; font-weight: 700; line-height: 30px; letter-spacing: -.015em; }
+  & :is(.Nu.S3, [role=main] > .g.id) .aHU { padding: 0; }
+  & :is(.Nu.S3, [role=main] > .g.id) .aHU [role=listitem] {
     margin: 0 0 8px;
     border: 0;
     border-radius: var(--gt-r-card);
     background: var(--gt-bg);
     box-shadow: none;
   }
-  & .Nu.S3 .aju { padding: 0 12px 0 20px; }           /* the avatar column, 72px wide */
-  & .Nu.S3 .gs { padding-right: 20px; }
+  & :is(.Nu.S3, [role=main] > .g.id) .aju { padding: 0 12px 0 20px; }           /* the avatar column, 72px wide */
+  & :is(.Nu.S3, [role=main] > .g.id) .gs { padding-right: 20px; }
   /* Only the sender line sits beside the avatar; what follows (the body, a translation
      notice, attachments) starts at the avatar's edge, under the subject, and gets the
      card's full width. */
-  & .Nu.S3 .gs > :not(.gE) { margin-left: -52px; }
-  & .Nu.S3 .btDi4d { padding-left: 20px; }             /* Reply and Forward, on the same edge */
+  & :is(.Nu.S3, [role=main] > .g.id) .gs > :not(.gE) { margin-left: -52px; }
+  & :is(.Nu.S3, [role=main] > .g.id) .btDi4d { padding-left: 20px; }             /* Reply and Forward, on the same edge */
   /* Gmail's summary card above a message (a code, an order, a parcel) becomes a card like
      the others, its rows on the same 20px inset, its button a pill like Reply. */
-  & .Nu.S3 .eJPjde { margin: 0 0 8px; }
-  & .Nu.S3 .DC5CAd { border: 0; border-radius: var(--gt-r-card); background: var(--gt-bg); }
-  & .Nu.S3 .DC5CAd > div { padding-inline: 20px; }
-  & .Nu.S3 .DC5CAd .oEssId { margin-left: 0; padding-inline: 0; }
-  & .Nu.S3 .CHBOjb { padding: 0 8px 0 20px; }
-  & .Nu.S3 .DC5CAd [class*="-I-ql-Uw"] {
+  & :is(.Nu.S3, [role=main] > .g.id) .eJPjde { margin: 0 0 8px; }
+  & :is(.Nu.S3, [role=main] > .g.id) .DC5CAd { border: 0; border-radius: var(--gt-r-card); background: var(--gt-bg); }
+  & :is(.Nu.S3, [role=main] > .g.id) .DC5CAd > div { padding-inline: 20px; }
+  & :is(.Nu.S3, [role=main] > .g.id) .DC5CAd .oEssId { margin-left: 0; padding-inline: 0; }
+  & :is(.Nu.S3, [role=main] > .g.id) .CHBOjb { padding: 0 8px 0 20px; }
+  & :is(.Nu.S3, [role=main] > .g.id) .DC5CAd [class*="-I-ql-Uw"] {
     height: 34px;
     padding: 0 16px;
     border: 1px solid var(--gt-line-strong);
@@ -846,7 +871,7 @@
     & [class$="-anl"] { color: var(--gt-fg); font: 600 14px/32px var(--gt-font); }
     &:hover { border-color: color-mix(in oklab, var(--gt-place) 60%, transparent); background: color-mix(in oklab, var(--gt-place) 12%, var(--gt-bg)); }
   }
-  & .Nu.S3 .DC5CAd .oEssId button[class*="-JX-I"] {
+  & :is(.Nu.S3, [role=main] > .g.id) .DC5CAd .oEssId button[class*="-JX-I"] {
     width: 34px;
     height: 34px;
     margin: 4px 0 0 4px;
@@ -855,11 +880,11 @@
     background: var(--gt-bg);
     color: var(--gt-fg2);
   }
-  & .Nu.S3 .DC5CAd .fRbbyb { color: var(--gt-fg3); }  /* "nothing else that day"; Gmail writes it dark */
-  & .Nu.S3 .DC5CAd :is(.zvESKc, .zvESKc *) { font-family: var(--gt-mono); } /* a sign-in code */
+  & :is(.Nu.S3, [role=main] > .g.id) .DC5CAd .fRbbyb { color: var(--gt-fg3); }  /* "nothing else that day"; Gmail writes it dark */
+  & :is(.Nu.S3, [role=main] > .g.id) .DC5CAd :is(.zvESKc, .zvESKc *) { font-family: var(--gt-mono); } /* a sign-in code */
   /* The order card above a receipt ("Objednáno od", "Položky"): the same card, not a white
      sheet offset from the edge. */
-  & .Nu.S3 .nH.qY {
+  & :is(.Nu.S3, [role=main] > .g.id) .nH.qY {
     margin: 0 0 8px;
     padding: 0 20px;
     border-radius: var(--gt-r-card);
@@ -867,41 +892,41 @@
     box-shadow: none;
     color: var(--gt-fg);
   }
-  & .Nu.S3 .qY .t1 { color: var(--gt-fg); font: 600 16px/22px var(--gt-font); }
-  & .Nu.S3 .qY :is(.t2, .vL, .bgb) { color: var(--gt-fg3); }
-  & .Nu.S3 .qY .vU { color: var(--gt-fg); }
-  & .Nu.S3 .qY :is(.tl, img.UKN5Zd) { filter: var(--gt-icon); }
-  & .Nu.S3 .qY .bga { border-top-color: var(--gt-line); }
+  & :is(.Nu.S3, [role=main] > .g.id) .qY .t1 { color: var(--gt-fg); font: 600 16px/22px var(--gt-font); }
+  & :is(.Nu.S3, [role=main] > .g.id) .qY :is(.t2, .vL, .bgb) { color: var(--gt-fg3); }
+  & :is(.Nu.S3, [role=main] > .g.id) .qY .vU { color: var(--gt-fg); }
+  & :is(.Nu.S3, [role=main] > .g.id) .qY :is(.tl, img.UKN5Zd) { filter: var(--gt-icon); }
+  & :is(.Nu.S3, [role=main] > .g.id) .qY .bga { border-top-color: var(--gt-line); }
   /* "This message seems to be in English": one quiet line across the card. */
-  & .Nu.S3 .wl4W9b > .orCwJb { flex: 1 1 0; align-items: stretch; min-width: 0; }
-  & .Nu.S3 .rPlcIc, & .Nu.S3 .rPlcIc :is(.ze861, .AUVned, .MbQJj) { min-width: 0; } /* Gmail holds them at 412px */
-  & .Nu.S3 .rPlcIc { width: auto; margin: 4px 0; border-radius: var(--gt-r); background: var(--gt-hover); }
-  & .Nu.S3 .rPlcIc .ze861 { flex: 1; align-items: center; padding: 4px 4px 4px 12px; }
-  & .Nu.S3 .rPlcIc .AUVned { flex: 1; align-items: center; }
-  & .Nu.S3 .rPlcIc .USjH8 { flex: 1 1 0; flex-flow: row wrap; align-items: baseline; column-gap: 12px; min-width: 0; padding: 0; }
-  & .Nu.S3 .rPlcIc .MbQJj { color: var(--gt-fg2); font: 500 13px/20px var(--gt-font); }
-  & .Nu.S3 .rPlcIc button.Te4tJ { margin: 0; }
+  & :is(.Nu.S3, [role=main] > .g.id) .wl4W9b > .orCwJb { flex: 1 1 0; align-items: stretch; min-width: 0; }
+  & :is(.Nu.S3, [role=main] > .g.id) .rPlcIc, & :is(.Nu.S3, [role=main] > .g.id) .rPlcIc :is(.ze861, .AUVned, .MbQJj) { min-width: 0; } /* Gmail holds them at 412px */
+  & :is(.Nu.S3, [role=main] > .g.id) .rPlcIc { width: auto; margin: 4px 0; border-radius: var(--gt-r); background: var(--gt-hover); }
+  & :is(.Nu.S3, [role=main] > .g.id) .rPlcIc .ze861 { flex: 1; align-items: center; padding: 4px 4px 4px 12px; }
+  & :is(.Nu.S3, [role=main] > .g.id) .rPlcIc .AUVned { flex: 1; align-items: center; }
+  & :is(.Nu.S3, [role=main] > .g.id) .rPlcIc .USjH8 { flex: 1 1 0; flex-flow: row wrap; align-items: baseline; column-gap: 12px; min-width: 0; padding: 0; }
+  & :is(.Nu.S3, [role=main] > .g.id) .rPlcIc .MbQJj { color: var(--gt-fg2); font: 500 13px/20px var(--gt-font); }
+  & :is(.Nu.S3, [role=main] > .g.id) .rPlcIc button.Te4tJ { margin: 0; }
   /* Reply bar: a reaction Gmail cannot offer is only dimmed, without its ring. */
-  & .Nu.S3 .btDi4d button.s4xHRb::before { border-color: transparent; }
+  & :is(.Nu.S3, [role=main] > .g.id) .btDi4d button.s4xHRb::before { border-color: transparent; }
   /* The count of folded messages in a long thread, on the avatars' axis. */
-  & .Nu.S3 .adx {
+  & :is(.Nu.S3, [role=main] > .g.id) .adx {
     translate: 4px 0;
     background: var(--gt-bg);
     box-shadow: inset 0 0 0 1px var(--gt-line-strong);
     color: var(--gt-fg2);
     font: 600 12px/40px var(--gt-mono);
   }
-  & .Nu.S3 .adx:hover { background: var(--gt-hover); color: var(--gt-fg); }
+  & :is(.Nu.S3, [role=main] > .g.id) .adx:hover { background: var(--gt-hover); color: var(--gt-fg); }
   /* The sender line: the name takes the room the date and the actions leave, and the
      address shows only when it fits whole. A narrow card drops the date and the reaction
      button rather than cutting the name and the date in half. The name's table becomes a
      block: as a 100%-wide table it would claim the whole row and squeeze the date out. */
-  & .Nu.S3 :is(.adn, .adf).ads { container: gt-msg / inline-size; }
-  & .Nu.S3 .gE tr.acZ > td.gF { flex: 1 1 0; min-width: 0; overflow: hidden; }
-  & .Nu.S3 .gE tr.acZ > td.gH { flex: none; }
-  & .Nu.S3 .gE :is(table.cf.ix, table.cf.ix > tbody, table.cf.ix > tbody > tr) { display: block; }
-  & .Nu.S3 .gE h3.iw:first-child { min-width: 0; }
-  & .Nu.S3 .gE h3.iw > span.qu {
+  & :is(.Nu.S3, [role=main] > .g.id) :is(.adn, .adf).ads { container: gt-msg / inline-size; }
+  & :is(.Nu.S3, [role=main] > .g.id) .gE tr.acZ > td.gF { flex: 1 1 0; min-width: 0; overflow: hidden; }
+  & :is(.Nu.S3, [role=main] > .g.id) .gE tr.acZ > td.gH { flex: none; }
+  & :is(.Nu.S3, [role=main] > .g.id) .gE :is(table.cf.ix, table.cf.ix > tbody, table.cf.ix > tbody > tr) { display: block; }
+  & :is(.Nu.S3, [role=main] > .g.id) .gE h3.iw:first-child { min-width: 0; }
+  & :is(.Nu.S3, [role=main] > .g.id) .gE h3.iw > span.qu {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -913,14 +938,14 @@
     & > .gD { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   }
   @container gt-msg (width < 560px) {
-    & .Nu.S3 .gE :is(.X92YGb, td.gH.VYc0jb .g3), & .Nu.S3 .gE.hI .g3 { display: none; }
+    & :is(.Nu.S3, [role=main] > .g.id) .gE :is(.X92YGb, td.gH.VYc0jb .g3), & :is(.Nu.S3, [role=main] > .g.id) .gE.hI .g3 { display: none; }
   }
-  & .Nu.S3 .gE .Ca { margin-left: 4px; padding: 0 8px; color: var(--gt-fg3); font: 500 12px/20px var(--gt-font); }
-  & .Nu.S3 .gE .Ca:hover { color: var(--gt-accent); text-decoration: underline; }
-  & .Nu.S3 .gD { color: var(--gt-fg); font-size: 14px; font-weight: 700; }
-  & .Nu.S3 :is(.go, .g3, .g2, .iA, .iB) { color: var(--gt-fg3); font-size: 12px; }
-  & .Nu.S3 :is(.g3, .g3 *) { font-family: var(--gt-mono); } /* the time */
-  & .Nu.S3 img.ajn { border-radius: 50%; }
+  & :is(.Nu.S3, [role=main] > .g.id) .gE .Ca { margin-left: 4px; padding: 0 8px; color: var(--gt-fg3); font: 500 12px/20px var(--gt-font); }
+  & :is(.Nu.S3, [role=main] > .g.id) .gE .Ca:hover { color: var(--gt-accent); text-decoration: underline; }
+  & :is(.Nu.S3, [role=main] > .g.id) .gD { color: var(--gt-fg); font-size: 14px; font-weight: 700; }
+  & :is(.Nu.S3, [role=main] > .g.id) :is(.go, .g3, .g2, .iA, .iB) { color: var(--gt-fg3); font-size: 12px; }
+  & :is(.Nu.S3, [role=main] > .g.id) :is(.g3, .g3 *) { font-family: var(--gt-mono); } /* the time */
+  & :is(.Nu.S3, [role=main] > .g.id) img.ajn { border-radius: 50%; }
   & .aCi[data-gt-initials] { position: relative; }
   & .aCi[data-gt-initials] img.ajn { opacity: 0; }
   & .aCi[data-gt-initials]::before {
@@ -943,7 +968,7 @@
   & .a3s { color: var(--gt-fg); overflow-x: auto; }
   & .a3s .im { color: var(--gt-fg2); } /* quoted text; Gmail makes it purple */
   & .a3s a { text-underline-offset: 0.2em; text-decoration-thickness: 1px !important; }
-  & .Nu.S3 .a3s[data-gt-written] {
+  & :is(.Nu.S3, [role=main] > .g.id) .a3s[data-gt-written] {
     font: 14px/1.55 var(--gt-font);
     overflow-wrap: anywhere;
     & :not(code, pre, tt, kbd, samp, [style*="mono" i], [style*="courier" i], [style*="consolas" i], [face*="mono" i], [face*="courier" i]) {
@@ -954,7 +979,7 @@
     & :is(ul, ol) { padding-left: 1.6em; }
     & li::marker { color: var(--gt-fg3); }
   }
-  & .Nu.S3 .ams {
+  & :is(.Nu.S3, [role=main] > .g.id) .ams {
     height: 34px;
     margin-right: 8px;
     padding: 0 16px;
@@ -967,19 +992,19 @@
     font-weight: 600;
     line-height: 32px;
   }
-  & .Nu.S3 .ams:hover {
+  & :is(.Nu.S3, [role=main] > .g.id) .ams:hover {
     border-color: color-mix(in oklab, var(--gt-place) 60%, transparent);
     background: color-mix(in oklab, var(--gt-place) 12%, var(--gt-bg));
   }
-  & .Nu.S3 .ams::before, & .Nu.S3 .wrsVRe { filter: var(--gt-icon); }
+  & :is(.Nu.S3, [role=main] > .g.id) .ams::before, & :is(.Nu.S3, [role=main] > .g.id) .wrsVRe { filter: var(--gt-icon); }
   /* Label chips beside the subject, as in the list; the label and its "×" make one chip. */
-  & .Nu.S3 :is(.hN, .hO) {
+  & :is(.Nu.S3, [role=main] > .g.id) :is(.hN, .hO) {
     background: color-mix(in oklab, var(--gt-fg) 9%, transparent) !important;
     color: var(--gt-fg2) !important;
   }
-  & .Nu.S3 .hN { border-radius: var(--gt-r-chip) 0 0 var(--gt-r-chip); }
-  & .Nu.S3 .hO { border-radius: 0 var(--gt-r-chip) var(--gt-r-chip) 0; }
-  & .Nu.S3 .hO:hover { background: color-mix(in oklab, var(--gt-fg) 18%, transparent) !important; color: var(--gt-fg) !important; }
+  & :is(.Nu.S3, [role=main] > .g.id) .hN { border-radius: var(--gt-r-chip) 0 0 var(--gt-r-chip); }
+  & :is(.Nu.S3, [role=main] > .g.id) .hO { border-radius: 0 var(--gt-r-chip) var(--gt-r-chip) 0; }
+  & :is(.Nu.S3, [role=main] > .g.id) .hO:hover { background: color-mix(in oklab, var(--gt-fg) 18%, transparent) !important; color: var(--gt-fg) !important; }
 
   /* ---------- Menus, dialogs and notices ---------- */
   & .J-M {
@@ -994,7 +1019,7 @@
   /* Gmail writes some items' text in its own near-black, unreadable on the theme's menus. */
   & .J-M .J-N :is(.J-N-Jz, .J-N-JX) { color: inherit; }
   & .J-M .J-Kh { border-color: var(--gt-line); }
-  & .Kj-JD {
+  & :is(.Kj-JD, .bjd[role=dialog]) {
     border-radius: 18px;
     background: var(--gt-raised);
     box-shadow: var(--gt-shadow-pop);
@@ -1063,8 +1088,9 @@
 
   /* ---------- Narrow windows: the folder list folds into an icon rail ---------- */
   @media (max-width: 1100px) {
-    & .aeN[role=navigation] { width: 64px !important; min-width: 0; }
-    & .aeN :is(.nU, .bsU, .aAw, .CJ) { display: none; }
+    & .aeN[role=navigation]:not(.a6o) { width: 64px !important; min-width: 0; }
+    & .aqn { flex: none; width: 76px !important; min-width: 0; } /* the folders' column beside the Chat rail; its content sits 12px in */
+    & :is(.aeN, .aqn) :is(.nU, .bsU, .aAw, .CJ) { display: none; }
     & header#gb .gb_Pd { min-width: 0 !important; padding-right: 0; }
     & header#gb .gb_Pd::after { display: none; } /* "Pošta"; the mark stays */
     /* Search still starts where the cards do: past the app rail and the icon rail, or,
@@ -1077,13 +1103,13 @@
     }
     & .aim .TO { width: 48px; margin: 0 8px 1px; }
     & .aim .TO .TN { padding-left: 14px; }
-    & .aeN .n4 { padding-left: 22px; }
+    & :is(.aeN, .aqn) .n4 { padding-left: 22px; }
     & .aKh { padding: 0 4px; }
     & .aKh .aAy[role=tab] { padding: 0 6px; }
     & .aKh td.aRy { display: none; } /* an empty 14px cell the three tabs need */
     & .aKh .aAy .aKx { gap: 6px; }
     & .T-I-KE { width: 48px; padding: 0; font-size: 0; }
-    & .Nu.S3 h2.hP { font-size: 18px; line-height: 24px; }
+    & :is(.Nu.S3, [role=main] > .g.id) h2.hP { font-size: 18px; line-height: 24px; }
     & .T-I-KE::before { margin: 0; }
     & [gh=tl] > :is(.Nu.tf, .Nu.S3) { min-width: 0 !important; }
     & [gh=tm] .T-I::after { display: none; }
@@ -1099,7 +1125,7 @@
 @media (prefers-reduced-motion: no-preference) {
   :root:not(#_) {
     /* Fades for hover and selection. */
-    & :is(.aim .TO, .aim .TO .nU :is(a, span), [gh=tm] .T-I, .Nu.S3 .ams, .J-M .J-N, .aKh .aKz, form[role=search], header#gb a.gb_C) {
+    & :is(.aim .TO, .aim .TO .nU :is(a, span), [gh=tm] .T-I, :is(.Nu.S3, [role=main] > .g.id) .ams, .J-M .J-N, .aKh .aKz, form[role=search], header#gb a.gb_C) {
       transition: background-color var(--gt-mid) var(--gt-out), color var(--gt-mid) var(--gt-out),
         border-color var(--gt-mid) var(--gt-out), box-shadow var(--gt-mid) var(--gt-out);
     }
@@ -1161,15 +1187,15 @@
     & tr.zA > td.apU .T-KT-Jp { animation: gt-pop 520ms var(--gt-back); }
 
     /* The conversation rises: subject first, then each message. */
-    & .Nu.S3 .a98 > .nH:has(.ha) { animation: gt-rise var(--gt-slow) var(--gt-out) backwards; }
-    & .Nu.S3 .aHU [role=listitem] {
+    & :is(.Nu.S3, [role=main] > .g.id) .a98 > .nH:has(.ha) { animation: gt-rise var(--gt-slow) var(--gt-out) backwards; }
+    & :is(.Nu.S3, [role=main] > .g.id) .aHU [role=listitem] {
       animation: gt-rise var(--gt-slow) var(--gt-out) backwards;
       animation-delay: calc(min(sibling-index(), 6) * 50ms + 60ms);
     }
-    & .Nu.S3 .ams { transition-property: background-color, border-color, scale; transition-duration: var(--gt-mid), var(--gt-mid), var(--gt-fast); }
-    & .Nu.S3 .ams:active { scale: .96; }
-    & .Nu.S3 .ams::before { transition: translate var(--gt-mid) var(--gt-back); }
-    & .Nu.S3 .ams:hover::before { translate: -3px 0; }
+    & :is(.Nu.S3, [role=main] > .g.id) .ams { transition-property: background-color, border-color, scale; transition-duration: var(--gt-mid), var(--gt-mid), var(--gt-fast); }
+    & :is(.Nu.S3, [role=main] > .g.id) .ams:active { scale: .96; }
+    & :is(.Nu.S3, [role=main] > .g.id) .ams::before { transition: translate var(--gt-mid) var(--gt-back); }
+    & :is(.Nu.S3, [role=main] > .g.id) .ams:hover::before { translate: -3px 0; }
 
     /* Menus grow from their button, dialogs settle, notices bounce up. */
     & .J-M { animation: gt-drop 140ms var(--gt-out); transform-origin: top; } /* quick: a menu answers a click */
@@ -1241,10 +1267,10 @@
         animation-delay: calc(2700ms + var(--gt-row) * var(--gt-lr) - var(--gt-age, 0ms)), calc(2350ms + var(--gt-row) * var(--gt-lr) - var(--gt-age, 0ms));
       }
       & [gh=tl] > .Nu.S3 { animation: gt-settle 1000ms var(--gt-out) 1600ms backwards; }
-      & .Nu.S3 .a98 > .nH:has(.ha) { animation-duration: var(--gt-l); animation-delay: 1900ms; }
-      & .Nu.S3 .aHU [role=listitem] { animation-duration: var(--gt-l); animation-delay: calc(min(sibling-index(), 6) * 200ms + 2100ms); }
-      & .Nu.S3 .apb::before { animation: gt-spin-in 1200ms var(--gt-back) 2200ms backwards; }
-      & .Nu.S3 .aiA { transform-origin: left; animation: gt-fill 2000ms var(--gt-out) 2800ms backwards; } /* storage used */
+      & :is(.Nu.S3, [role=main] > .g.id) .a98 > .nH:has(.ha) { animation-duration: var(--gt-l); animation-delay: 1900ms; }
+      & :is(.Nu.S3, [role=main] > .g.id) .aHU [role=listitem] { animation-duration: var(--gt-l); animation-delay: calc(min(sibling-index(), 6) * 200ms + 2100ms); }
+      & :is(.Nu.S3, [role=main] > .g.id) .apb::before { animation: gt-spin-in 1200ms var(--gt-back) 2200ms backwards; }
+      & :is(.Nu.S3, [role=main] > .g.id) .aiA { transform-origin: left; animation: gt-fill 2000ms var(--gt-out) 2800ms backwards; } /* storage used */
       & .vh { animation: gt-toast 800ms var(--gt-back) 5000ms backwards; } /* a notice waits for the end */
     }
   }
