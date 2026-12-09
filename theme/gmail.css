@@ -1163,7 +1163,7 @@
     & .Nu.S3 .ams:hover::before { translate: -3px 0; }
 
     /* Menus grow from their button, dialogs settle, notices bounce up. */
-    & .J-M { animation: gt-drop 200ms var(--gt-out); transform-origin: top; }
+    & .J-M { animation: gt-drop 140ms var(--gt-out); transform-origin: top; } /* quick: a menu answers a click */
     & .Kj-JD { animation: gt-settle 260ms var(--gt-out); }
     & .vh { animation: gt-toast 460ms var(--gt-back); }
 
@@ -1184,12 +1184,13 @@
        and the mark spin in, the header and the rail follow, compose grows and scribbles,
        the folders ripple top to bottom, the toolbar and tabs drop in, then the rows and the
        reading pane; counts, the storage meter and a waiting notice come last. Animations
-       wait while Gmail's loading screen still covers the page. Shared keyframes only get
+       wait while Gmail's loading screen still covers the page (data-gt-loading, from theme.js:
+       a :has() on the root here cost every later restyle about 100ms). Shared keyframes only get
        longer timing here, so nothing replays when the attribute leaves. Nothing slides
        past a scrolling edge, where it would flash a scrollbar. */
-    &:has(> body > #loading:not([style*="none"])) body > :not(#loading) *,
-    &:has(> body > #loading:not([style*="none"])) body > :not(#loading) *::before,
-    &:has(> body > #loading:not([style*="none"])) body > :not(#loading) *::after {
+    &[data-gt-loading] body > :not(#loading) *,
+    &[data-gt-loading] body > :not(#loading) *::before,
+    &[data-gt-loading] body > :not(#loading) *::after {
       animation-play-state: paused !important; /* :is() cannot hold the pseudo-elements */
     }
     &[data-gt-launch] {

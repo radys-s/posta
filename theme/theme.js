@@ -15,11 +15,14 @@ for (const file of ["gmail.css", "omarchy.css"]) {
 // The attribute leaves a while after the loading screen does, so later screens get the
 // short entrances; the longest launch entrance ends after about 3s.
 const LAUNCH_MS = 4000;
+// data-gt-loading holds the animations while Gmail's loading screen covers the page.
 document.documentElement.setAttribute("data-gt-launch", "");
+document.documentElement.setAttribute("data-gt-loading", "");
 let launchTimer = 0;
 function endLaunch() {
   const loading = document.getElementById("loading");
   if (launchTimer || (loading && loading.style.display !== "none") || !document.querySelector("[role=main]")) return;
+  document.documentElement.removeAttribute("data-gt-loading");
   launchTimer = setTimeout(() => document.documentElement.removeAttribute("data-gt-launch"), LAUNCH_MS);
 }
 
