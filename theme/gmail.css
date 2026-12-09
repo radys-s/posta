@@ -1140,9 +1140,10 @@
     & tr.zA > td.oZ-x3 [role=checkbox][aria-checked=true] { animation: gt-pop 420ms var(--gt-back); }
     /* Gmail swaps the avatar's cell for a new one after load; --gt-age keeps the ring drawn. */
     & tr.zA.zE > td.PF { animation: gt-ring 700ms var(--gt-out) backwards; animation-delay: calc(var(--gt-row) * var(--gt-step) + 200ms - var(--gt-age, 0ms)); }
-    /* Hover actions slide in one after another; each grows under the pointer. */
-    & tr.zA > td.bq4 { animation: gt-from-right var(--gt-mid) var(--gt-out); }
-    & tr.zA > td.bq4 .bqX { transition: scale var(--gt-mid) var(--gt-back); animation: gt-pop-in 320ms var(--gt-back) backwards; animation-delay: calc(sibling-index() * 35ms); }
+    /* Hover actions grow under the pointer and press in, with no entrance: Gmail re-shows
+       their cell on every mouseover inside the row, which restarted an entrance and made the
+       icons blink as the pointer crossed the text. */
+    & tr.zA > td.bq4 .bqX { transition: scale var(--gt-mid) var(--gt-back); }
     & tr.zA > td.bq4 .bqX:hover { scale: 1.2; }
     & tr.zA > td.bq4 .bqX:active { scale: .9; }
     /* The star turns as it lights. */
