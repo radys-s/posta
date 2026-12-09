@@ -13,8 +13,8 @@ for (const file of ["gmail.css", "omarchy.css"]) {
 
 // The first screen after Gmail loads plays a long entrance (gmail.css, data-gt-launch).
 // The attribute leaves a while after the loading screen does, so later screens get the
-// short entrances; the longest launch entrance ends after about 3s.
-const LAUNCH_MS = 4000;
+// short entrances; the last mails land after about 5s, the last rings at about 7.5s.
+const LAUNCH_MS = 9000;
 // data-gt-loading holds the animations while Gmail's loading screen covers the page.
 document.documentElement.setAttribute("data-gt-launch", "");
 document.documentElement.setAttribute("data-gt-loading", "");

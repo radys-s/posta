@@ -348,6 +348,13 @@
   }
   & .aUx .bse-bvF-I { filter: grayscale(1); opacity: .6; }
   & .aUx .bse-bvF-I:hover { filter: none; opacity: 1; }
+  /* Quick settings open as a drawer inside the rail; Gmail paints it white under the theme's
+     light text, which hid every heading and option. */
+  & .aUx .IU { accent-color: var(--gt-accent); background: var(--gt-raised); color: var(--gt-fg); }
+  & .aUx .IU .OG { color: var(--gt-fg3); }
+  & .aUx .IU button.OD { border-color: transparent; color: var(--gt-accent); }  /* Customize, See all */
+  & .aUx .IU img.OF.WU { border-color: var(--gt-accent); }                    /* the chosen theme */
+  & .aUx .IU button.Tj { border-color: var(--gt-line-strong); color: var(--gt-accent); }
 
   /* ---------- The main column: cards on the backdrop ---------- */
   & .bkK, & .bkK > .nH { border-radius: 0; background: transparent; }
@@ -984,6 +991,8 @@
   }
   & .J-M .J-N { margin: 0 6px; border-radius: 8px; color: var(--gt-fg); }
   & .J-M .J-N.J-N-JT { background: color-mix(in oklab, var(--gt-place) 16%, var(--gt-raised)); }
+  /* Gmail writes some items' text in its own near-black, unreadable on the theme's menus. */
+  & .J-M .J-N :is(.J-N-Jz, .J-N-JX) { color: inherit; }
   & .J-M .J-Kh { border-color: var(--gt-line); }
   & .Kj-JD {
     border-radius: 18px;
@@ -1180,7 +1189,7 @@
 
     /* ---------- Launch ----------
        The first screen after Gmail loads (data-gt-launch, which theme.js removes once it
-       has played) assembles itself from an empty page over about three seconds: the menu
+       has played) assembles itself from an empty page over about five seconds: the menu
        and the mark spin in, the header and the rail follow, compose grows and scribbles,
        the folders ripple top to bottom, the toolbar and tabs drop in, then the rows and the
        reading pane; counts, the storage meter and a waiting notice come last. Animations
@@ -1194,44 +1203,53 @@
       animation-play-state: paused !important; /* :is() cannot hold the pseudo-elements */
     }
     &[data-gt-launch] {
-      --gt-l: 820ms;   /* one launch entrance */
-      --gt-ls: 46ms;   /* the stagger between neighbors */
-      & header#gb .gb_Pd > [role=button] { animation: gt-pop-in 640ms var(--gt-back) 40ms backwards; } /* the menu */
-      & header#gb .gb_hd::before { animation: gt-spin-in 1000ms var(--gt-back) backwards; }
-      & header#gb .gb_Pd::after { animation: gt-from-left var(--gt-l) var(--gt-out) 160ms backwards; }
-      & form[role=search] { transform-origin: left center; animation: gt-grow-x var(--gt-l) var(--gt-out) 220ms backwards; }
-      & header#gb .FI { animation: gt-pop-in 720ms var(--gt-back) 380ms backwards; }
-      & header#gb a.gb_C { animation: gt-pop-in 720ms var(--gt-back) 480ms backwards; }
-      & .aUx .bAw::before { animation: gt-pop-in 760ms var(--gt-back) 240ms backwards; }
-      & .aUx .bse-bvF-I { animation: gt-drop-in 760ms var(--gt-out) backwards; animation-delay: calc(280ms + min(sibling-index(), 8) * 80ms); }
-      & .T-I-KE { animation: gt-grow 900ms var(--gt-back) 320ms backwards; }
-      & .T-I-KE::before { animation: gt-scribble 900ms var(--gt-out) 1150ms; }
+      --gt-l: 1000ms;  /* one launch entrance */
+      --gt-ls: 70ms;   /* the stagger between folders */
+      --gt-lr: 220ms;  /* the stagger between mails: they fly in one by one */
+      & header#gb .gb_Pd > [role=button] { animation: gt-pop-in 700ms var(--gt-back) 40ms backwards; } /* the menu */
+      & header#gb .gb_hd::before { animation: gt-spin-in 1200ms var(--gt-back) backwards; }
+      & header#gb .gb_Pd::after { animation: gt-from-left var(--gt-l) var(--gt-out) 250ms backwards; }
+      & form[role=search] { transform-origin: left center; animation: gt-grow-x var(--gt-l) var(--gt-out) 350ms backwards; }
+      & header#gb .FI { animation: gt-pop-in 800ms var(--gt-back) 600ms backwards; }
+      & header#gb a.gb_C { animation: gt-pop-in 800ms var(--gt-back) 750ms backwards; }
+      & .aUx .bAw::before { animation: gt-pop-in 800ms var(--gt-back) 400ms backwards; }
+      & .aUx .bse-bvF-I { animation: gt-drop-in 800ms var(--gt-out) backwards; animation-delay: calc(500ms + min(sibling-index(), 8) * 120ms); }
+      & .T-I-KE { animation: gt-grow 1000ms var(--gt-back) 600ms backwards; }
+      & .T-I-KE::before { animation: gt-scribble 1000ms var(--gt-out) 1700ms; }
       /* The folder column, top to bottom, by the place theme.js gives each piece (--gt-i). */
-      & :is(.aim, .n6, .aAw) { animation: gt-from-left var(--gt-l) var(--gt-out) backwards; animation-delay: calc(440ms + min(var(--gt-i, 1), 24) * var(--gt-ls) - var(--gt-age, 0ms)); }
-      & .aim .TO .bsU { animation-duration: 640ms; animation-delay: calc(1350ms - var(--gt-age, 0ms)); }
-      & .kpjYwe { animation: gt-drop 800ms var(--gt-out) backwards; } /* Google adds it late; no wait on top */
-      & [role=main] > [gh=tm] { animation: gt-drop 800ms var(--gt-out) 460ms backwards; }
-      & .aKh { animation: gt-drop 800ms var(--gt-out) 540ms backwards; }
-      & .aKh::after { animation: gt-grow 700ms var(--gt-back) 720ms backwards; } /* the tab pill */
+      & :is(.aim, .n6, .aAw) { animation: gt-from-left var(--gt-l) var(--gt-out) backwards; animation-delay: calc(900ms + min(var(--gt-i, 1), 24) * var(--gt-ls) - var(--gt-age, 0ms)); }
+      & .aim .TO .bsU { animation-duration: 700ms; animation-delay: calc(3400ms - var(--gt-age, 0ms)); }
+      & .kpjYwe { animation: gt-drop 900ms var(--gt-out) backwards; } /* Google adds it late; no wait on top */
+      & [role=main] > [gh=tm] { animation: gt-drop 900ms var(--gt-out) 1200ms backwards; }
+      & .aKh { animation: gt-drop 900ms var(--gt-out) 1400ms backwards; }
+      & .aKh::after { animation: gt-grow 800ms var(--gt-back) 1700ms backwards; } /* the tab pill */
       & .aKh td.aRz { --gt-row: sibling-index(); } /* each tab is alone in its cell */
-      & .aKh [role=tab] { animation: gt-from-left 700ms var(--gt-out) backwards; animation-delay: calc(600ms + min(var(--gt-row), 6) * 90ms - var(--gt-age, 0ms)); }
-      & [gh=tl] > .Nu.tf { animation: gt-fade 700ms var(--gt-out) 560ms backwards; }
-      & table.F > tbody > tr.zA:nth-child(-n+24) { animation-duration: var(--gt-l); animation-delay: calc(700ms + var(--gt-row) * var(--gt-ls)); }
-      & tr.zA > td.PF { animation: gt-pop-in 640ms var(--gt-back) backwards; animation-delay: calc(880ms + var(--gt-row) * var(--gt-ls) - var(--gt-age, 0ms)); }
-      & tr.zA.zE > td.PF {
-        animation: gt-ring 900ms var(--gt-out) backwards, gt-pop-in 640ms var(--gt-back) backwards;
-        animation-delay: calc(1180ms + var(--gt-row) * var(--gt-ls) - var(--gt-age, 0ms)), calc(880ms + var(--gt-row) * var(--gt-ls) - var(--gt-age, 0ms));
+      & .aKh [role=tab] { animation: gt-from-left 800ms var(--gt-out) backwards; animation-delay: calc(1500ms + min(var(--gt-row), 6) * 140ms - var(--gt-age, 0ms)); }
+      & [gh=tl] > .Nu.tf { animation: gt-fade 900ms var(--gt-out) 1300ms backwards; }
+      /* The mails fly in from the left, tilted, one after another. The rows keep gt-rise and
+         only its distance changes, so nothing replays when the launch ends. */
+      & table.F > tbody > tr.zA:nth-child(-n+24) {
+        --gt-rise-x: -140px;
+        --gt-rise-y: 0px;
+        --gt-rise-r: -3deg;
+        animation-duration: 1000ms;
+        animation-delay: calc(2000ms + var(--gt-row) * var(--gt-lr));
       }
-      & [gh=tl] > .Nu.S3 { animation: gt-settle 900ms var(--gt-out) 640ms backwards; }
-      & .Nu.S3 .a98 > .nH:has(.ha) { animation-duration: var(--gt-l); animation-delay: 760ms; }
-      & .Nu.S3 .aHU [role=listitem] { animation-duration: var(--gt-l); animation-delay: calc(min(sibling-index(), 6) * 90ms + 860ms); }
-      & .Nu.S3 .apb::before { animation: gt-spin-in 1000ms var(--gt-back) 900ms backwards; }
-      & .Nu.S3 .aiA { transform-origin: left; animation: gt-fill 1400ms var(--gt-out) 1200ms backwards; } /* storage used */
-      & .vh { animation: gt-toast 700ms var(--gt-back) 1900ms backwards; } /* a notice waits for the end */
+      & tr.zA > td.PF { animation: gt-pop-in 700ms var(--gt-back) backwards; animation-delay: calc(2350ms + var(--gt-row) * var(--gt-lr) - var(--gt-age, 0ms)); }
+      & tr.zA.zE > td.PF {
+        animation: gt-ring 1000ms var(--gt-out) backwards, gt-pop-in 700ms var(--gt-back) backwards;
+        animation-delay: calc(2700ms + var(--gt-row) * var(--gt-lr) - var(--gt-age, 0ms)), calc(2350ms + var(--gt-row) * var(--gt-lr) - var(--gt-age, 0ms));
+      }
+      & [gh=tl] > .Nu.S3 { animation: gt-settle 1000ms var(--gt-out) 1600ms backwards; }
+      & .Nu.S3 .a98 > .nH:has(.ha) { animation-duration: var(--gt-l); animation-delay: 1900ms; }
+      & .Nu.S3 .aHU [role=listitem] { animation-duration: var(--gt-l); animation-delay: calc(min(sibling-index(), 6) * 200ms + 2100ms); }
+      & .Nu.S3 .apb::before { animation: gt-spin-in 1200ms var(--gt-back) 2200ms backwards; }
+      & .Nu.S3 .aiA { transform-origin: left; animation: gt-fill 2000ms var(--gt-out) 2800ms backwards; } /* storage used */
+      & .vh { animation: gt-toast 800ms var(--gt-back) 5000ms backwards; } /* a notice waits for the end */
     }
   }
 
-  @keyframes gt-rise { from { opacity: 0; translate: 0 10px; } }
+  @keyframes gt-rise { from { opacity: 0; translate: var(--gt-rise-x, 0px) var(--gt-rise-y, 10px); rotate: var(--gt-rise-r, 0deg); } }
   @keyframes gt-fade { from { opacity: 0; } }
   @keyframes gt-fill { from { scale: 0 1; } }
   @keyframes gt-grow { from { opacity: 0; scale: .8; } }
