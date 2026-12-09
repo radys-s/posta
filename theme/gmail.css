@@ -1,0 +1,1249 @@
+/* Pošta
+   Gmail as a mail app that wears the desktop's Omarchy theme. omarchy.css, which
+   sync-omarchy.sh writes, brings the theme's mode, background, text, accent and palette;
+   every other color here is mixed from those. Each place (a folder, a tab, a label) owns
+   one palette color, and the folder list, the tab pill, unread marks and selected rows
+   take the color of the place you are in. Text is Adwaita Sans and numbers JetBrains
+   Mono, the two faces of the desktop around it.
+
+   Every rule sits inside :root:not(#_). The :not(#_) adds the weight of an ID, so the
+   rules beat Gmail's class selectors without !important, which stays for the few
+   properties Gmail sets as inline styles. theme.js adds what CSS cannot know: the place
+   and sender colors (data-gt-tone), initials, the date group of each row and the folder
+   icons as masks. Motion lives in one block at the end and only runs for people who have
+   not asked their system for less. */
+
+/* Light or dark. omarchy.css loads after this file and sets both with the same selector. */
+:root:not(#_) {
+  color-scheme: light dark;
+  --gt-dark: 0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(#_) { --gt-dark: 1; }
+}
+
+:root:not(#_) {
+  /* ---------- The theme: omarchy.css replaces these with the current Omarchy theme ---------- */
+  --gt-bg: light-dark(#ffffff, #1c1c1e);               /* cards: the list, the pane, menus */
+  --gt-backdrop: light-dark(#ececf0, #0e0e10);         /* behind the cards */
+  --gt-fg: light-dark(#1d1d1f, #f5f5f7);
+  --gt-muted: #8e8e93;
+  --gt-accent: light-dark(#c25700, #ff9f0a);
+  --gt-selection: light-dark(#d4d4da, #3a3a3c);
+  --gt-red: light-dark(#d02f27, #ff5f4a);
+  --gt-yellow: light-dark(#946000, #ffc27a);
+  --gt-green: light-dark(#2e7a35, #8fd694);
+  --gt-cyan: light-dark(#00758a, #a6dcef);
+  --gt-blue: light-dark(#2a5eb8, #8fb8de);
+  --gt-magenta: light-dark(#b52f68, #ff8fa3);
+  --gt-orange: color-mix(in oklab, var(--gt-red), var(--gt-yellow));
+  --gt-brown: color-mix(in oklab, var(--gt-yellow) 45%, var(--gt-muted));
+
+  /* ---------- Mixed from the theme ---------- */
+  --gt-on-accent: color-mix(in oklab, lch(from var(--gt-accent) calc((50 - l) * infinity) 0 0) 85%, var(--gt-accent));
+  --gt-tone: var(--gt-accent);                         /* a place's color; theme.js names it */
+  --gt-place: var(--gt-tone);                          /* the color of the place you are in */
+  --gt-shadow-pop: 0 1px 2px rgb(0 0 0 / calc(.06 + .2 * var(--gt-dark))), 0 16px 40px -12px rgb(0 0 0 / calc(.22 + .38 * var(--gt-dark)));
+  /* Gmail draws most icons as dark images; dark mode inverts them to a light gray. */
+  --gt-icon: invert(calc(.86 * var(--gt-dark)));
+
+  /* ---------- Type, shape, size ---------- */
+  --gt-font: "Adwaita Sans", Inter, system-ui, sans-serif;
+  --gt-mono: "JetBrainsMono Nerd Font", "JetBrains Mono", ui-monospace, monospace;
+  --gt-r-card: 16px;
+  --gt-r: 12px;
+  --gt-r-btn: 10px;
+  --gt-r-chip: 7px;
+  --gt-head: 42px;                                     /* a date group header in the list */
+  --gt-tabs: 46px;                                     /* the inbox tab bar */
+
+  /* ---------- Motion ---------- */
+  --gt-out: cubic-bezier(.22, 1, .36, 1);              /* settles softly */
+  --gt-back: cubic-bezier(.34, 1.56, .64, 1);          /* overshoots a little, for things you touch */
+  --gt-fast: 140ms;
+  --gt-mid: 240ms;
+  --gt-slow: 560ms;
+  --gt-step: 28ms;                                     /* the stagger between list items */
+
+  /* The app mark: a plain outline envelope like the other icons, drawn edge to edge so its
+     left side lines up with what stands under it. */
+  --gt-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='.85' y='.85' width='18.3' height='14.3' rx='3'/%3E%3Cpath d='m3.5 4.5 6.5 5 6.5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+  --gt-pencil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9a2.83 2.83 0 0 0-4-4L4 16v4Z'/%3E%3Cpath d='m13.5 6.5 4 4'/%3E%3C/svg%3E");
+
+  /* Each palette name theme.js writes becomes that color. */
+  &[data-gt-tone=accent], & [data-gt-tone=accent] { --gt-tone: var(--gt-accent); }
+  &[data-gt-tone=muted], & [data-gt-tone=muted] { --gt-tone: color-mix(in oklab, var(--gt-muted), var(--gt-fg) 35%); }
+  &[data-gt-tone=red], & [data-gt-tone=red] { --gt-tone: var(--gt-red); }
+  &[data-gt-tone=orange], & [data-gt-tone=orange] { --gt-tone: var(--gt-orange); }
+  &[data-gt-tone=yellow], & [data-gt-tone=yellow] { --gt-tone: var(--gt-yellow); }
+  &[data-gt-tone=green], & [data-gt-tone=green] { --gt-tone: var(--gt-green); }
+  &[data-gt-tone=cyan], & [data-gt-tone=cyan] { --gt-tone: var(--gt-cyan); }
+  &[data-gt-tone=blue], & [data-gt-tone=blue] { --gt-tone: var(--gt-blue); }
+  &[data-gt-tone=magenta], & [data-gt-tone=magenta] { --gt-tone: var(--gt-magenta); }
+  &[data-gt-tone=brown], & [data-gt-tone=brown] { --gt-tone: var(--gt-brown); }
+  /* Text on a filled tone: black or white, whichever reads better, tinted by the tone. */
+  &, & [data-gt-tone] { --gt-on-tone: color-mix(in oklab, lch(from var(--gt-tone) calc((50 - l) * infinity) 0 0) 85%, var(--gt-tone)); }
+
+  /* The text grays, lines, hover fills and raised surfaces. */
+  & {
+    --gt-raised: color-mix(in oklab, var(--gt-bg), light-dark(#ffffff, var(--gt-fg)) calc(60% - 52% * var(--gt-dark))); /* menus, dialogs, notices */
+    --gt-fg2: color-mix(in oklab, var(--gt-fg) calc(86% - 8% * var(--gt-dark)), var(--gt-bg));
+    --gt-fg3: color-mix(in oklab, var(--gt-fg) calc(74% - 14% * var(--gt-dark)), var(--gt-bg));
+    --gt-line: color-mix(in oklab, var(--gt-fg) 10%, transparent);
+    --gt-line-strong: color-mix(in oklab, var(--gt-fg) 20%, transparent);
+    --gt-hover: color-mix(in oklab, var(--gt-bg), var(--gt-fg) 6%);   /* opaque, on a card */
+    --gt-press: color-mix(in oklab, var(--gt-bg), var(--gt-fg) 11%);
+  }
+
+  /* ---------- Gmail's Material tokens, pointed at the theme ----------
+     Gmail declares them on .bkL (main area) and .qp (header); body covers the menus and
+     dialogs it appends outside those. The -rgb triplets only feed Gmail's translucent
+     layers, so a gray of the right lightness is close enough. */
+  & body, & .bkL, & .qp {
+    --gt-bg-rgb: calc(255 - 227 * var(--gt-dark)), calc(255 - 227 * var(--gt-dark)), calc(255 - 225 * var(--gt-dark));
+    --gt-backdrop-rgb: calc(236 - 222 * var(--gt-dark)), calc(236 - 222 * var(--gt-dark)), calc(240 - 224 * var(--gt-dark));
+    --gt-fg-rgb: calc(29 + 216 * var(--gt-dark)), calc(29 + 216 * var(--gt-dark)), calc(31 + 216 * var(--gt-dark));
+    --gm3-sys-color-background: var(--gt-backdrop);
+    --gm3-sys-color-background-rgb: var(--gt-backdrop-rgb);
+    --gm3-sys-color-on-background: var(--gt-fg);
+    --gm3-sys-color-on-background-rgb: var(--gt-fg-rgb);
+    --gm3-sys-color-surface: var(--gt-bg);
+    --gm3-sys-color-surface-rgb: var(--gt-bg-rgb);
+    --gm3-sys-color-surface-bright: var(--gt-bg);
+    --gm3-sys-color-surface-bright-rgb: var(--gt-bg-rgb);
+    --gm3-sys-color-surface-dim: var(--gt-backdrop);
+    --gm3-sys-color-surface-dim-rgb: var(--gt-backdrop-rgb);
+    --gm3-sys-color-surface-container-lowest: var(--gt-bg);
+    --gm3-sys-color-surface-container-lowest-rgb: var(--gt-bg-rgb);
+    --gm3-sys-color-surface-container-low: var(--gt-backdrop);
+    --gm3-sys-color-surface-container-low-rgb: var(--gt-backdrop-rgb);
+    --gm3-sys-color-surface-container: var(--gt-bg);
+    --gm3-sys-color-surface-container-rgb: var(--gt-bg-rgb);
+    --gm3-sys-color-surface-container-high: var(--gt-raised);
+    --gm3-sys-color-surface-container-high-rgb: var(--gt-bg-rgb);
+    --gm3-sys-color-surface-container-highest: var(--gt-hover);
+    --gm3-sys-color-surface-container-highest-rgb: var(--gt-bg-rgb);
+    --gm3-sys-color-surface-variant: var(--gt-hover);
+    --gm3-sys-color-surface-variant-rgb: var(--gt-bg-rgb);
+    --gm3-sys-color-surface-tint: var(--gt-accent);
+    --gm3-sys-color-on-surface: var(--gt-fg);
+    --gm3-sys-color-on-surface-rgb: var(--gt-fg-rgb);
+    --gm3-sys-color-on-surface-variant: var(--gt-fg2);
+    --gm3-sys-color-on-surface-variant-rgb: var(--gt-fg-rgb);
+    --gm3-sys-color-outline: var(--gt-line-strong);
+    --gm3-sys-color-outline-rgb: var(--gt-fg-rgb);
+    --gm3-sys-color-outline-variant: var(--gt-line);
+    --gm3-sys-color-outline-variant-rgb: var(--gt-fg-rgb);
+    --gm3-sys-color-primary: var(--gt-accent);
+    --gm3-sys-color-on-primary: var(--gt-on-accent);
+    --gm3-sys-color-primary-container: color-mix(in oklab, var(--gt-accent) 18%, var(--gt-bg));
+    --gm3-sys-color-on-primary-container: var(--gt-fg);
+    --gm3-sys-color-on-primary-container-rgb: var(--gt-fg-rgb);
+    --gm3-sys-color-primary-fixed: color-mix(in oklab, var(--gt-accent) 18%, var(--gt-bg));
+    --gm3-sys-color-primary-fixed-dim: var(--gt-accent);
+    --gm3-sys-color-on-primary-fixed: var(--gt-fg);
+    --gm3-sys-color-on-primary-fixed-variant: var(--gt-fg);
+    --gm3-sys-color-secondary: var(--gt-fg2);
+    --gm3-sys-color-secondary-rgb: var(--gt-fg-rgb);
+    --gm3-sys-color-on-secondary: var(--gt-bg);
+    --gm3-sys-color-secondary-container: color-mix(in oklab, var(--gt-place) 18%, var(--gt-backdrop));
+    --gm3-sys-color-secondary-container-rgb: var(--gt-fg-rgb);
+    --gm3-sys-color-on-secondary-container: var(--gt-fg);
+    --gm3-sys-color-on-secondary-container-rgb: var(--gt-fg-rgb);
+    --gm3-sys-color-secondary-fixed: var(--gt-hover);
+    --gm3-sys-color-secondary-fixed-dim: var(--gt-press);
+    --gm3-sys-color-on-secondary-fixed: var(--gt-fg);
+    --gm3-sys-color-on-secondary-fixed-variant: var(--gt-fg);
+    --gm3-sys-color-tertiary: var(--gt-accent);
+    --gm3-sys-color-on-tertiary: var(--gt-on-accent);
+    --gm3-sys-color-tertiary-container: color-mix(in oklab, var(--gt-accent) 18%, var(--gt-bg));
+    --gm3-sys-color-on-tertiary-container: var(--gt-fg);
+    --gm3-sys-color-error: var(--gt-red);
+    --gm3-sys-color-on-error: var(--gt-bg);
+    --gm3-sys-color-error-container: var(--gt-hover);
+    --gm3-sys-color-on-error-container: var(--gt-fg);
+    --gm3-sys-color-inverse-surface: var(--gt-raised);
+    --gm3-sys-color-inverse-surface-rgb: var(--gt-bg-rgb);
+    --gm3-sys-color-inverse-on-surface: var(--gt-fg);
+    --gm3-sys-color-inverse-on-surface-rgb: var(--gt-fg-rgb);
+    --gm3-sys-color-inverse-primary: var(--gt-accent);
+  }
+
+  /* ---------- Page and type ---------- */
+  & body { background: var(--gt-backdrop); color: var(--gt-fg); }
+  & * { scrollbar-width: thin; scrollbar-color: var(--gt-line-strong) transparent; }
+  & ::selection { background: color-mix(in oklab, var(--gt-accent) 38%, transparent); }
+  /* The desktop's text face everywhere except inside messages and the compose editor,
+     which keep the sender's and the writer's fonts. */
+  & :where(body, body *):not(.a3s, .a3s *, .editable, .editable *) { font-family: var(--gt-font); }
+  /* Gmail's loading screen shows the app mark instead of its logo. */
+  & #loading { background: var(--gt-backdrop); }
+  & #loading > * { visibility: hidden; }
+  & #loading::after {
+    content: "";
+    position: fixed;
+    top: calc(50% - 22px);
+    left: calc(50% - 22px);
+    width: 44px;
+    height: 44px;
+    background: var(--gt-accent);
+    mask: var(--gt-mark);
+  }
+  /* Gmail's theme layer: a fixed sheet behind the app with its own page color. */
+  & .wl { background: var(--gt-backdrop) !important; }
+
+  /* ---------- Header: the app mark, search, settings and the account ----------
+     The header shares the page's columns: the menu button stands over the app rail, the
+     mark starts where the compose button does, and search starts where the cards do. */
+  & .w-asV.aiw, & header#gb, & .qp { background: transparent; }
+  & header#gb .gb_id { display: none; } /* the Gmail logo */
+  & header#gb .gb_Pd > [role=button]:first-child { margin: 0 12px 0 -4px; }
+  & header#gb .gb_hd { top: 0; } /* Gmail nudges it 2px below the header's center */
+  & header#gb .gb_hd::before {
+    content: "";
+    width: 24px;
+    height: 24px;
+    background: var(--gt-accent);
+    mask: var(--gt-mark);
+  }
+  & header#gb .gb_Pd::after {
+    content: "Pošta";
+    margin-left: 11px;
+    color: var(--gt-fg);
+    font: 650 18px/1 var(--gt-font);
+    letter-spacing: -.015em;
+    white-space: nowrap;
+  }
+  & header#gb :has(> form[role=search]) { padding-left: 66px; } /* Gmail's 10px and the app rail's 56px */
+  & form[role=search] {
+    height: 40px !important;
+    min-height: 0;
+    max-width: 680px;
+    margin-top: 4px;
+    border-radius: var(--gt-r);
+    background: var(--gt-bg);
+    box-shadow: inset 0 0 0 1px var(--gt-line);
+  }
+  & form[role=search]:hover { box-shadow: inset 0 0 0 1px var(--gt-line-strong); }
+  & form[role=search]:focus-within {
+    box-shadow: inset 0 0 0 1px var(--gt-accent), 0 0 0 4px color-mix(in oklab, var(--gt-accent) 22%, transparent);
+  }
+  & form[role=search] .gb_Xe { height: 40px; }
+  & form[role=search] .gb_Xe > table { margin-top: -2px; } /* centers the input in 40px */
+  /* Search, clear and filter: 40px squares, each with a rounded hover centered on its icon. */
+  & form[role=search] button { height: 40px; padding: 0; }
+  & form[role=search] button.gb_cf { box-sizing: border-box; width: 40px; padding: 8px; } /* a 24px icon; the others fill 40px */
+  & form[role=search] button svg { display: block; margin: 0 auto; }
+  & form[role=search] button::before { top: 4px; left: 4px; width: 32px; height: 32px; border-radius: var(--gt-r-btn); }
+  & form[role=search]:focus-within button.gb_cf svg { color: var(--gt-accent); }
+  & form[role=search] input { color: var(--gt-fg); font-size: 14px; }
+  & form[role=search] input::placeholder { color: var(--gt-fg3); }
+  & header#gb svg { color: var(--gt-fg2); fill: currentColor; }
+  & header#gb a.gb_C { border-radius: 50%; }
+  & header#gb a.gb_C:hover { box-shadow: 0 0 0 2px var(--gt-backdrop), 0 0 0 4px var(--gt-accent); }
+  /* Support, Gemini, the storage upsell and the Google apps grid; the last leaves an empty
+     108px block that kept settings far from the account. */
+  & header#gb :is(.zo, div.r4vW1e.e5IPTd, .bzc-Uw-LV-Zr, .gb_D:not(.gb_Tb), .s1rbBe) { display: none; }
+  /* Settings stands 4px from the account, as one group, and the account's picture ends on
+     the cards' right edge. */
+  & header#gb .bGJ { margin-right: -4px; padding-right: 0; }
+  & header#gb .gb_oe { padding: 0 2px 0 0; }
+  & header#gb .gb_oe .gb_Hd { display: none; }
+  & header#gb .gb_oe .gb_z { padding-left: 0; }
+  /* Gmail folds the app rail away (an inline display: none) in narrow windows; the header
+     then keeps Gmail's own offsets. */
+  & .nH:has(> .bkL > .nH > .aUx > .bAw[style*="none"]) header#gb {
+    & .gb_Pd > [role=button]:first-child { margin-left: 0; }
+    & :has(> form[role=search]) { padding-left: 10px; }
+  }
+
+  /* ---------- Folder list ---------- */
+  & .aeN[role=navigation] { background: transparent; }
+  /* Compose fills the toolbar card's band (48px from the header down), and the first folder
+     starts level with the tabs. */
+  & .aeN .z0 { height: auto; margin: 0 0 8px; }
+  & .T-I-KE {
+    justify-content: center;
+    height: 48px;
+    min-width: 0;
+    margin: 0;
+    padding: 0 18px 0 14px;
+    border-radius: var(--gt-r);
+    background: var(--gt-accent);
+    color: var(--gt-on-accent);
+    box-shadow: none; /* flat: a colored glow made the column float */
+    font: 650 14px/48px var(--gt-font);
+  }
+  & .T-I-KE:hover { background: color-mix(in oklab, var(--gt-accent), white 10%); }
+  & .T-I-KE::before {
+    width: 20px;
+    min-width: 20px;
+    height: 20px;
+    margin: 0 10px 0 0;
+    background: currentColor;
+    mask: var(--gt-pencil) center / 20px no-repeat;
+    filter: none;
+  }
+  & .aim .TO {
+    position: relative;
+    width: auto;
+    height: 34px;
+    margin: 0 10px 1px 8px; /* the first folder starts level with the tabs */
+    border-radius: var(--gt-r-btn);
+  }
+  & .aim .TO:hover { background: color-mix(in oklab, var(--gt-tone) 11%, var(--gt-backdrop)); }
+  & .aim .TO.nZ { background: color-mix(in oklab, var(--gt-tone) 19%, var(--gt-backdrop)); }
+  & .aim .TO .nU :is(a, span) { color: var(--gt-fg2); font-size: 14px; font-weight: 450; }
+  & .aim .TO:hover .nU :is(a, span) { color: var(--gt-fg); }
+  & .aim .TO.nZ .nU :is(a, span) { color: var(--gt-fg); font-weight: 650; }
+  & .aim .TO .bsU {
+    box-sizing: border-box;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--gt-tone) 20%, transparent);
+    color: var(--gt-tone);
+    font: 700 11px/20px var(--gt-mono);
+    text-align: center;
+  }
+  & .aim .TO.nZ .bsU { background: var(--gt-tone); color: var(--gt-on-tone); }
+  /* Folder icons in their place's color: theme.js hands over Gmail's icon as a mask. */
+  & .aim .qj { filter: none; }
+  & .aim .qj[style*="--gt-mask"] { background-size: 0 0; }
+  & .aim .qj[style*="--gt-mask"]::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--gt-tone);
+    mask: var(--gt-mask) center / 20px 20px no-repeat;
+  }
+  & .aim .qj.aEe:not([style*="background"]) { background-color: var(--gt-tone); } /* labels are masks already */
+  /* "Více", the "Štítky" heading and its "+" on the folders' columns: icons at 90px, names
+     at 128px, counts ending at 274px. */
+  & .aeN .n4 { padding-left: 34px; }
+  & .aeN .aAw { box-sizing: border-box; width: auto; max-width: none; padding: 8px 38px 0 34px; } /* in a 256px column */
+  & .aeN .aAw .aAv {                                    /* "Štítky" */
+    color: var(--gt-fg3);
+    font: 700 11px/1 var(--gt-mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  & .aeN .CJ { color: var(--gt-fg2); }
+
+  /* ---------- App rail: Gmail's side panel moves to the left edge ---------- */
+  & .bkL > .nH:has(> .aUx) { order: -1; }
+  & .aUx { flex-direction: row-reverse; }
+  & .aUx :is(.bAw, .brC-aT5-aOt-Jw, .brC-dA-I-Jw) { border: 0; background: transparent; }
+  & .aUx .bAw::before {
+    /* The app you are in: mail, in the accent. */
+    content: "";
+    display: block;
+    width: 24px;
+    height: 24px;
+    margin: 12px auto 16px; /* centered on the toolbar's line, 56px above the next app like the rest */
+    background: var(--gt-accent);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 4h15A2.5 2.5 0 0 1 22 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 17.5v-11A2.5 2.5 0 0 1 4.5 4Zm-1 4.1v9.4c0 .55.45 1 1 1h15c.55 0 1-.45 1-1V8.1l-7.9 4.65a1.25 1.25 0 0 1-1.2 0Zm1-2.6c-.5 0-.9.36-.98.84L12 11.3l8.48-4.96A1 1 0 0 0 19.5 5.5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  & .aUx .bse-bvF-I { filter: grayscale(1); opacity: .6; }
+  & .aUx .bse-bvF-I:hover { filter: none; opacity: 1; }
+
+  /* ---------- The main column: cards on the backdrop ---------- */
+  & .bkK, & .bkK > .nH { border-radius: 0; background: transparent; }
+  & [role=main] { background: transparent; }
+  & [role=main]:not(:has(> [gh=tl])) { border-radius: var(--gt-r-card); background: var(--gt-bg); }
+
+  /* ---------- Toolbar ----------
+     One 34px line of buttons in a 48px card. The left inset puts the select-all box over
+     the rows' checkboxes; the right one ends the last icon on the pane's 20px inset. */
+  & [role=main] > [gh=tm] {
+    box-sizing: border-box;
+    align-items: center;
+    width: auto;
+    height: auto;
+    min-height: 48px;
+    margin: 0 16px 8px 0 !important; /* the 16px matches Gmail's gap beside the list and pane */
+    padding: 7px 10px 7px 16px;
+    border-radius: var(--gt-r-card);
+    background: var(--gt-bg);
+  }
+  /* Gmail fixes these rows at 20px and lets the 34px buttons hang out below them. */
+  & [gh=tm] :is(.aqK, .aqL, .bzn, .G-tF, .aqJ, .ar5, .Di, .G-Ni, .a2W-M-Zr) { height: auto; align-items: center; }
+  /* Its button groups overlap by 12px; here they sit 12px apart. */
+  & [gh=tm] .G-Ni { margin: 0; padding: 0; }
+  & [gh=tm] .G-Ni ~ .G-Ni, & [gh=tm] .aqJ > .G-Ni { margin-left: 12px; }
+  & [gh=tm] .amH { box-sizing: border-box; height: 34px; margin: 0 2px 0 0; }
+  & [gh=tm] .T-I {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-sizing: border-box;
+    width: auto;
+    min-width: 34px;
+    height: 34px;
+    margin: 0 1px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--gt-r-btn);
+    background: none;
+    box-shadow: none;
+    color: var(--gt-fg2);
+    font: 500 13.5px/20px var(--gt-font);
+    vertical-align: middle;
+  }
+  & [gh=tm] .T-I:hover { background: color-mix(in oklab, var(--gt-place) 14%, var(--gt-bg)); color: var(--gt-fg); }
+  & [gh=tm] :is(.asa, .T-I-J3) { filter: var(--gt-icon); }
+  & [gh=tm] [act="7"]::after { content: "Archivovat"; }
+  & [gh=tm] [act="9"]::after { content: "Spam"; }
+  & [gh=tm] [act="10"]::after { content: "Odstranit"; }
+  & [gh=tm] [act="2"]::after { content: "Nepřečtené"; }
+  & [gh=tm] [act="1"]::after { content: "Přečtené"; }
+  & [gh=tm] .ns::after { content: "Přesunout"; }
+  & [gh=tm] .amH, & [gh=tm] .amH * { color: var(--gt-fg3); font: 500 12px var(--gt-mono); }
+  /* Search results put filter chips above the buttons. */
+  & [gh=tm] .G6 { margin: 0 0 6px; }
+  & [gh=tm] .G6 .Ii { margin-right: 0; } /* Gmail's -32px ran 6px past the window: a scrollbar under the page */
+  /* A Google notice above the toolbar (an offer, a tip) takes the toolbar's edges. */
+  & .kpjYwe { padding: 0 16px 8px 0; }
+  & .kpjYwe > div > div { border: 0; border-radius: var(--gt-r-card); background: var(--gt-bg); }
+  & [gh=tm] .Ii [role=button].H0 {
+    border: 1px solid var(--gt-line-strong);
+    border-radius: 999px;
+    background: var(--gt-bg);
+    color: var(--gt-fg2);
+  }
+  & [gh=tm] .Ii [role=button].H0:hover { border-color: color-mix(in oklab, var(--gt-place) 60%, transparent); background: color-mix(in oklab, var(--gt-place) 12%, var(--gt-bg)); color: var(--gt-fg); }
+  & [gh=tm] .Ii [role=button].H0 * { color: inherit; }
+  & [gh=tm] .Ii [role=button].H0 svg { fill: currentColor; } /* on the svg: its sizing path stays unfilled */
+  & [gh=tm] .Ii .Og { color: var(--gt-accent); }
+
+  /* ---------- Inbox tabs: a pill that slides to the chosen tab ---------- */
+  & .aKh {
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    height: var(--gt-tabs);
+    padding: 0 6px;
+    overflow: auto hidden;
+    border-bottom: 1px solid var(--gt-line);
+    border-radius: var(--gt-r-card) var(--gt-r-card) 0 0;
+    background: var(--gt-bg);
+    scrollbar-width: none;
+    anchor-scope: --gt-tab;
+    container: gt-tabs / inline-size;
+  }
+  & .aKh :is(table.aKk, table.aKk > tbody, table.aKk tr) { display: flex; width: auto; min-width: 0; height: 100%; }
+  & .aKh table.aKk { position: relative; z-index: 1; }
+  /* Each tab as wide as its name, so the pill sits evenly around it (Gmail holds them at 128px or more). */
+  & .aKh td.aRz { display: block; flex: 0 1 auto; width: auto; min-width: 0; max-width: none; height: 100%; }
+  & .aKh .aAy[role=tab] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: auto;
+    min-width: 0;
+    height: 100%;
+    padding: 0 12px;
+    background: none;
+  }
+  & .aKh .aAy[role=tab][aria-selected=true] { anchor-name: --gt-tab; }
+  & .aKh .aAy[role=tab]::before, & .aKh .aAy[role=tab]::after { display: none; } /* Gmail's bar and blue hover layer */
+  & .aKh::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    position-anchor: --gt-tab;
+    top: calc(anchor(top) + 8px);
+    bottom: calc(anchor(bottom) + 8px);
+    left: anchor(left);
+    width: anchor-size(width);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--gt-place) 17%, var(--gt-bg));
+    pointer-events: none;
+  }
+  & .aKh .aAy :is(.aKp, .aKs, .aKn, .aKv) { display: none; } /* icon, sender snippet, spacers */
+  /* Gmail clips a tab without a badge to a zero-height row and nudges its name 11px down. */
+  & .aKh .aAy :is(.aKw, .aKy, .aKx) {
+    position: static;
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    height: auto !important;
+    margin: 0;
+    overflow: visible !important;
+  }
+  & .aKh .aAy :is(.aKw, .aKy) { display: flex; } /* so the name gives way in a narrow strip, not the next tab */
+  /* Gmail lays the tab text out right to left: badge first in the code, last on screen. */
+  & .aKh .aAy .aKx { display: flex; flex-direction: row; align-items: center; gap: 8px; }
+  & .aKh .aAy .aKz {
+    order: 0;
+    min-width: 0;
+    max-width: none;
+    overflow: hidden;
+    color: var(--gt-fg2);
+    line-height: 20px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  & .aKh .aAy:hover .aKz { color: var(--gt-tone); }
+  & .aKh .aAy[aria-selected=true] .aKz { color: var(--gt-tone); font-weight: 650; }
+  & .aKh .aAy .aDG {
+    order: 1;
+    flex: none;
+    margin: 0;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: var(--gt-tone);
+    color: var(--gt-on-tone);
+    font: 700 11px/18px var(--gt-mono);
+  }
+  /* A strip too narrow for the names and their counts keeps the names: "2 nové" becomes a
+     dot in the tab's color. */
+  @container gt-tabs (width < 380px) {
+    & .aKh .aAy .aDG { width: 8px; height: 8px; padding: 0; font-size: 0; }
+  }
+
+  /* ---------- List and reading pane ----------
+     Gmail's flex split and its drag handle stay. In the split view the tabs leave the flow
+     and sit on the list column, so the reading pane rises to the toolbar. */
+  & [gh=tl] > .Nu.tf {
+    height: auto !important;
+    max-height: none;
+    border-radius: var(--gt-r-card);
+    background: var(--gt-bg);
+  }
+  & [role=main]:has(> .aKh) > [gh=tl] > .Nu.tf { border-top-left-radius: 0; border-top-right-radius: 0; }
+  & [gh=tl] > .Nt { width: 8px !important; border: 0; background: transparent; } /* the drag handle; its hairline ran past the cards' corners */
+  & [gh=tl] > .Nu.S3 { height: auto !important; max-height: none; background: transparent; }
+  /* Gmail sizes the conversation by inline width; the pane's own width rules instead, and
+     a long unbreakable line inside a message must not stretch it. */
+  & .Nu.S3 .ao8 { width: auto !important; }
+  & .Nu.S3 .aia > div { flex: 1 1 auto; min-width: 0; }
+  & .Nu.S3 :is(.ao9, .a98, .aHU) { min-width: 0; } /* Gmail holds the conversation at 500px or more */
+  & [role=main]:has(> [gh=tl] > .Nu.S3):has(> .aKh) {
+    position: relative;
+    anchor-scope: --gt-list;
+    & > .aKh {
+      position: absolute;
+      position-anchor: --gt-list;
+      right: anchor(right);
+      bottom: anchor(top);
+      left: anchor(left);
+    }
+    & > [gh=tl] > .Nu.tf { margin-top: var(--gt-tabs); anchor-name: --gt-list; }
+  }
+
+  /* ---------- Message rows: avatar, sender and date, subject, preview ----------
+     A row's hover and selection fill is its ::after, a rounded inset layer, so the date
+     group header in the row's top padding stays outside it. */
+  & table.F, & table.F > tbody { display: block; width: 100%; }
+  & table.F > colgroup { display: none; }
+  & tr.zA {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 62px minmax(0, 1fr) auto auto;
+    grid-template-areas: "av from from date" "av text clip star";
+    align-items: start;
+    column-gap: 6px;
+    height: auto;
+    padding: 12px 18px 12px 0;
+    border: 0;
+    /* A hairline under the text column, not under the avatar. */
+    background: linear-gradient(var(--gt-line), var(--gt-line)) 68px 100% / calc(100% - 80px) 1px no-repeat;
+    box-shadow: none;
+  }
+  & tr.zA:hover { box-shadow: none; }
+  & tr.zA::after {
+    content: "";
+    position: absolute;
+    inset: 0 6px;
+    z-index: -1;
+    border-radius: var(--gt-r);
+  }
+  & tr.zA[data-gt-group]::after { top: var(--gt-head); }
+  & tr.zA:hover::after { background-color: var(--gt-hover); }
+  & tr.zA:is(.aps, .x7)::after { background-color: color-mix(in oklab, var(--gt-place) 15%, var(--gt-bg)); }
+  & tr.zA:is(.aps, .x7):hover::after { background-color: color-mix(in oklab, var(--gt-place) 21%, var(--gt-bg)); }
+  /* Gmail's j/k cursor: a short bar in the place's color on the row's left edge. */
+  & tr.zA.btb::after {
+    /* Longhands: the shorthand would reset the hover and selected fills above. */
+    background-image: linear-gradient(var(--gt-place), var(--gt-place));
+    background-position: 0 50%;
+    background-size: 3px 20px;
+    background-repeat: no-repeat;
+  }
+  /* No hairline touches a filled row or closes a date group. */
+  & tr.zA:is(:hover, .aps, .x7), & tr.zA:has(+ tr.zA:is(:hover, .aps, .x7, [data-gt-group])) { background: none; }
+  /* The first row of each date group carries the group's name. */
+  & tr.zA[data-gt-group] { padding-top: calc(var(--gt-head) + 12px); }
+  & tr.zA[data-gt-group]::before {
+    content: attr(data-gt-group);
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    box-sizing: border-box;
+    height: var(--gt-head);
+    padding: 20px 18px 0;
+    color: var(--gt-fg3);
+    font: 700 11px/16px var(--gt-mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  & tr.zA > td {
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    line-height: 20px;
+  }
+  & tr.zA > td.PF {
+    grid-area: av;
+    justify-self: start;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    margin: 3px 0 0 18px;
+    border-radius: 50%;
+  }
+  /* Gmail draws its keyboard-cursor bar in this cell's ::before; the initials take it over. */
+  & tr.zA > td.PF::before {
+    position: static;
+    width: auto;
+    height: auto;
+    background: none;
+  }
+  & tr.zA > td.PF[data-gt-initials]::before { content: attr(data-gt-initials); }
+  & tr.zA > td.PF:not([data-gt-initials])::before { display: none; }
+  /* Avatars: the sender's palette color, filled lightly; darker letters on light themes. */
+  & tr.zA > td.PF[data-gt-initials], & .aCi[data-gt-initials]::before {
+    background: color-mix(in oklab, var(--gt-tone) calc(16% + 8% * var(--gt-dark)), var(--gt-bg));
+    color: color-mix(in oklab, var(--gt-tone), var(--gt-fg) calc(30% - 30% * var(--gt-dark)));
+    font: 700 12.5px/1 var(--gt-font);
+    letter-spacing: .02em;
+  }
+  /* Unread: a ring around the avatar in the place's color, and the date in it too. */
+  & tr.zA.zE > td.PF { outline: 2px solid var(--gt-place); outline-offset: 2px; }
+  /* The checkbox takes the avatar's place on hover and while anything is checked. */
+  & tr.zA > td.oZ-x3 {
+    grid-area: av;
+    justify-self: start;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    margin: 3px 0 0 18px;
+    opacity: 0;
+  }
+  & tr.zA > td.oZ-x3 [role=checkbox] { filter: var(--gt-icon); }
+  & tr.zA > td.oZ-x3::before { display: none; } /* Gmail's drag grip */
+  & :is(tr.zA:hover, tr.zA.x7, table.F:has(tr.x7) tr.zA) > td.oZ-x3 { opacity: 1; }
+  & :is(tr.zA:hover, tr.zA.x7, table.F:has(tr.x7) tr.zA) > td.PF { opacity: 0; }
+  & tr.zA > td.yX { grid-area: from; min-width: 0; max-width: none; } /* Gmail caps it in narrow lists */
+  & tr.zA > td.yX * { color: var(--gt-fg2); font-size: 14px; font-weight: 500; }
+  & tr.zA.zE > td.yX * { color: var(--gt-fg); font-weight: 700; }
+  & tr.zA > td.yX .bx0 { color: var(--gt-fg3); font: 500 11px var(--gt-mono); }
+  & tr.zA .aOe { margin: 0 8px; padding: 0 6px; border-radius: var(--gt-r-chip); background: color-mix(in oklab, var(--gt-place) 20%, transparent); }
+  & tr.zA .aOe .aRI { color: var(--gt-place); font: 650 11px/16px var(--gt-font); } /* "Nová", Gmail's blue */
+  & tr.zA > td.a4W { grid-area: text; width: auto; min-width: 0; margin: 0; } /* and indents this one, 92px narrower in a narrow list */
+  & tr.zA > td.a4W :is(.xS, .xT) { height: auto; }
+  /* Subject and labels share one line, the subject giving way first, and the preview has
+     the second; so every row keeps three lines, however many labels it carries. */
+  & tr.zA > td.a4W .xT {
+    display: grid;
+    grid-template-columns: minmax(min(7em, 100%), max-content) minmax(0, auto) 1fr;
+    grid-template-areas: "subject labels ." "preview preview preview";
+    align-items: center;
+    column-gap: 8px;
+    overflow: hidden;
+  }
+  & tr.zA > td.a4W .y6 { display: contents; }
+  /* In a narrow list the labels that do not fit whole wrap out of sight. */
+  & tr.zA > td.a4W .yi { grid-area: labels; display: flex; flex-wrap: wrap; gap: 4px; max-height: 20px; overflow: hidden; }
+  & tr.zA > td.a4W .bog {
+    grid-area: subject;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--gt-fg2);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  & tr.zA.zE > td.a4W .bog, & tr.zA.zE > td.a4W .bog * { color: var(--gt-fg); font-weight: 600; }
+  & tr.zA > td.a4W .ar.as { flex: none; margin: 0; }
+  & tr.zA > td.a4W .y2 {
+    grid-area: preview;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--gt-fg3);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 19px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  & tr.zA > td.a4W .y2 .Zt { display: none; } /* Gmail's " - " before the preview */
+  & tr.zA > td.a4W .brd { display: none; }     /* attachment chips; the clip stays */
+  & tr.zA > td.yf { grid-area: clip; }
+  & tr.zA > td.yf img { filter: var(--gt-icon); }
+  & tr.zA > td.apU { grid-area: star; }
+  & tr.zA > td.apU .T-KT:not(.T-KT-Jp) { filter: var(--gt-icon); opacity: 0; }
+  & tr.zA:hover > td.apU .T-KT { opacity: 1; }
+  & tr.zA > td.xW { grid-area: date; justify-self: end; display: block; } /* Gmail hides it on hover */
+  & tr.zA > td.xW, & tr.zA > td.xW * { color: var(--gt-fg3); font: 500 11.5px/20px var(--gt-mono); }
+  & tr.zA.zE > td.xW * { color: var(--gt-place); font-weight: 700; }
+  /* Hover actions float over the date, so the row keeps its height. */
+  & tr.zA > td.bq4 {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    z-index: 2;
+    align-items: center;
+    gap: 2px;
+    height: 28px;
+    padding-left: 8px;
+    border-radius: var(--gt-r-btn);
+    background: var(--gt-hover);
+  }
+  & tr.zA[data-gt-group] > td.bq4 { top: calc(var(--gt-head) + 8px); }
+  & tr.zA:is(.aps, .x7) > td.bq4 { background: color-mix(in oklab, var(--gt-place) 21%, var(--gt-bg)); }
+  & tr.zA > td.bq4 .bqX {
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    background-position: center;
+    filter: var(--gt-icon);
+  }
+  & tr.zA > :is(td.byZ, td.xY:last-child) { display: none; }
+
+  /* Labels in a row. */
+  & .ar.as .at {
+    border: 0;
+    border-radius: var(--gt-r-chip);
+    background: color-mix(in oklab, var(--gt-fg) 9%, transparent) !important;
+  }
+  & .ar.as .av { color: var(--gt-fg2) !important; font-size: 11px; font-weight: 600; }
+
+  /* Search terms: a tint of the accent under the text's own color, not Gmail's yellow. */
+  & :is(tr.zA, .Nu.S3) .il {
+    margin: 0 -2px;
+    padding: 0 2px;
+    border-radius: 4px;
+    background: color-mix(in oklab, var(--gt-accent) 30%, transparent);
+    color: inherit;
+  }
+
+  /* Gmail's section names inside a tab ("Vybrané zprávy", "Zbývající promoakce"): a title
+     on the rows' 18px edge, a level above the date groups under it. */
+  & .Nu.tf .U9.Vi {
+    margin: 0;
+    padding: 16px 18px 0;
+    color: var(--gt-fg2);
+    font: 650 13px/20px var(--gt-font);
+  }
+  & .Nu.tf .U9.Vi * { color: inherit; font: inherit; }
+
+  /* The sponsored strip Gmail pins under the Promotions list. Gmail still shortens the
+     page by 96px for it (a :has rule and an inline height), so the page takes back its
+     usual height: the window less the header's 64px and the 16px under the cards. */
+  & .bkK > .GZcuQ:has([role=region].HZB3Gf) { display: none; }
+  & .bkK:has(> .GZcuQ [role=region].HZB3Gf) :is(.Tm, .S4) { height: calc(100vh - 80px) !important; }
+
+  /* The storage and terms footer under the list. */
+  & .Nu.tf [role=contentinfo], & .Nu.tf [role=contentinfo] * { color: var(--gt-fg3); font-size: 12px; }
+
+  /* ---------- Reading pane: the subject, then each message as a card ---------- */
+  & .Nu.S3 .apa, & .Nu.S3 .apa * { color: var(--gt-fg3); }
+  /* No conversation open: the pane is an empty card with the app mark, centered in the
+     space above Gmail's footer (102px with its margin). */
+  & .Nu.S3 .apa {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-right: 16px;
+    border-radius: var(--gt-r-card);
+    background: var(--gt-bg);
+  }
+  & .Nu.S3 .apb { padding: 0 0 102px; }
+  & .Nu.S3 .apc { margin-top: 32px; }
+  & .Nu.S3 .aiC { background: var(--gt-line-strong); }   /* the storage meter */
+  & .Nu.S3 .aiA { background: var(--gt-place); }
+  & .Nu.S3 .apb::before {
+    content: "";
+    display: block;
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 20px;
+    background: color-mix(in oklab, var(--gt-place) 40%, var(--gt-bg));
+    mask: var(--gt-mark);
+  }
+  & .Nu.S3 :is(.ao9, .a98, .btDi4d, .nr.wR) { background: transparent; box-shadow: none; } /* Gmail paints these white */
+  /* Under a long conversation the reply bar sticks to the pane's bottom; text scrolls under it. */
+  & .Nu.S3 .btDi4d.tyMQmc { background: var(--gt-backdrop); }
+  /* The subject card and the message cards share a 20px inset, so the subject, the avatars
+     and the message's last icon line up. */
+  & .Nu.S3 .a98 > .nH:has(.ha) {
+    margin: 0 0 8px;
+    padding: 18px 20px 20px;
+    border-radius: var(--gt-r-card);
+    background: var(--gt-bg);
+  }
+  & .Nu.S3 .byY { padding: 0; } /* Gmail indents the subject past the avatars */
+  /* In a narrow pane the five actions go under the subject, which then has the card's width
+     and no longer breaks inside words. */
+  & .Nu.S3 .a98 > .nH:has(.ha) { container: gt-subject / inline-size; }
+  @container gt-subject (width < 480px) {
+    & .Nu.S3 .byY { flex-direction: column; }
+    & .Nu.S3 .byY .hj { align-self: flex-start; margin: 10px 0 -8px -8px; }
+  }
+  & .Nu.S3 .ha { margin-left: 0; }
+  & .Nu.S3 h2.hP { color: var(--gt-fg); font-size: 22px; font-weight: 700; line-height: 30px; letter-spacing: -.015em; }
+  & .Nu.S3 .aHU { padding: 0; }
+  & .Nu.S3 .aHU [role=listitem] {
+    margin: 0 0 8px;
+    border: 0;
+    border-radius: var(--gt-r-card);
+    background: var(--gt-bg);
+    box-shadow: none;
+  }
+  & .Nu.S3 .aju { padding: 0 12px 0 20px; }           /* the avatar column, 72px wide */
+  & .Nu.S3 .gs { padding-right: 20px; }
+  /* Only the sender line sits beside the avatar; what follows (the body, a translation
+     notice, attachments) starts at the avatar's edge, under the subject, and gets the
+     card's full width. */
+  & .Nu.S3 .gs > :not(.gE) { margin-left: -52px; }
+  & .Nu.S3 .btDi4d { padding-left: 20px; }             /* Reply and Forward, on the same edge */
+  /* Gmail's summary card above a message (a code, an order, a parcel) becomes a card like
+     the others, its rows on the same 20px inset, its button a pill like Reply. */
+  & .Nu.S3 .eJPjde { margin: 0 0 8px; }
+  & .Nu.S3 .DC5CAd { border: 0; border-radius: var(--gt-r-card); background: var(--gt-bg); }
+  & .Nu.S3 .DC5CAd > div { padding-inline: 20px; }
+  & .Nu.S3 .DC5CAd .oEssId { margin-left: 0; padding-inline: 0; }
+  & .Nu.S3 .CHBOjb { padding: 0 8px 0 20px; }
+  & .Nu.S3 .DC5CAd [class*="-I-ql-Uw"] {
+    height: 34px;
+    padding: 0 16px;
+    border: 1px solid var(--gt-line-strong);
+    border-radius: 999px;
+    background: var(--gt-bg);
+    & [class$="-anl"] { color: var(--gt-fg); font: 600 14px/32px var(--gt-font); }
+    &:hover { border-color: color-mix(in oklab, var(--gt-place) 60%, transparent); background: color-mix(in oklab, var(--gt-place) 12%, var(--gt-bg)); }
+  }
+  & .Nu.S3 .DC5CAd .oEssId button[class*="-JX-I"] {
+    width: 34px;
+    height: 34px;
+    margin: 4px 0 0 4px;
+    padding: 6px;
+    border: 1px solid var(--gt-line-strong);
+    background: var(--gt-bg);
+    color: var(--gt-fg2);
+  }
+  & .Nu.S3 .DC5CAd .fRbbyb { color: var(--gt-fg3); }  /* "nothing else that day"; Gmail writes it dark */
+  & .Nu.S3 .DC5CAd :is(.zvESKc, .zvESKc *) { font-family: var(--gt-mono); } /* a sign-in code */
+  /* The order card above a receipt ("Objednáno od", "Položky"): the same card, not a white
+     sheet offset from the edge. */
+  & .Nu.S3 .nH.qY {
+    margin: 0 0 8px;
+    padding: 0 20px;
+    border-radius: var(--gt-r-card);
+    background: var(--gt-bg);
+    box-shadow: none;
+    color: var(--gt-fg);
+  }
+  & .Nu.S3 .qY .t1 { color: var(--gt-fg); font: 600 16px/22px var(--gt-font); }
+  & .Nu.S3 .qY :is(.t2, .vL, .bgb) { color: var(--gt-fg3); }
+  & .Nu.S3 .qY .vU { color: var(--gt-fg); }
+  & .Nu.S3 .qY :is(.tl, img.UKN5Zd) { filter: var(--gt-icon); }
+  & .Nu.S3 .qY .bga { border-top-color: var(--gt-line); }
+  /* "This message seems to be in English": one quiet line across the card. */
+  & .Nu.S3 .wl4W9b > .orCwJb { flex: 1 1 0; align-items: stretch; min-width: 0; }
+  & .Nu.S3 .rPlcIc, & .Nu.S3 .rPlcIc :is(.ze861, .AUVned, .MbQJj) { min-width: 0; } /* Gmail holds them at 412px */
+  & .Nu.S3 .rPlcIc { width: auto; margin: 4px 0; border-radius: var(--gt-r); background: var(--gt-hover); }
+  & .Nu.S3 .rPlcIc .ze861 { flex: 1; align-items: center; padding: 4px 4px 4px 12px; }
+  & .Nu.S3 .rPlcIc .AUVned { flex: 1; align-items: center; }
+  & .Nu.S3 .rPlcIc .USjH8 { flex: 1 1 0; flex-flow: row wrap; align-items: baseline; column-gap: 12px; min-width: 0; padding: 0; }
+  & .Nu.S3 .rPlcIc .MbQJj { color: var(--gt-fg2); font: 500 13px/20px var(--gt-font); }
+  & .Nu.S3 .rPlcIc button.Te4tJ { margin: 0; }
+  /* Reply bar: a reaction Gmail cannot offer is only dimmed, without its ring. */
+  & .Nu.S3 .btDi4d button.s4xHRb::before { border-color: transparent; }
+  /* The count of folded messages in a long thread, on the avatars' axis. */
+  & .Nu.S3 .adx {
+    translate: 4px 0;
+    background: var(--gt-bg);
+    box-shadow: inset 0 0 0 1px var(--gt-line-strong);
+    color: var(--gt-fg2);
+    font: 600 12px/40px var(--gt-mono);
+  }
+  & .Nu.S3 .adx:hover { background: var(--gt-hover); color: var(--gt-fg); }
+  /* The sender line: the name takes the room the date and the actions leave, and the
+     address shows only when it fits whole. A narrow card drops the date and the reaction
+     button rather than cutting the name and the date in half. The name's table becomes a
+     block: as a 100%-wide table it would claim the whole row and squeeze the date out. */
+  & .Nu.S3 :is(.adn, .adf).ads { container: gt-msg / inline-size; }
+  & .Nu.S3 .gE tr.acZ > td.gF { flex: 1 1 0; min-width: 0; overflow: hidden; }
+  & .Nu.S3 .gE tr.acZ > td.gH { flex: none; }
+  & .Nu.S3 .gE :is(table.cf.ix, table.cf.ix > tbody, table.cf.ix > tbody > tr) { display: block; }
+  & .Nu.S3 .gE h3.iw:first-child { min-width: 0; }
+  & .Nu.S3 .gE h3.iw > span.qu {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 6px;
+    max-width: 100%;
+    height: 20px;
+    overflow: hidden;
+    vertical-align: top;
+    & > .gD { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  }
+  @container gt-msg (width < 560px) {
+    & .Nu.S3 .gE :is(.X92YGb, td.gH.VYc0jb .g3), & .Nu.S3 .gE.hI .g3 { display: none; }
+  }
+  & .Nu.S3 .gE .Ca { margin-left: 4px; padding: 0 8px; color: var(--gt-fg3); font: 500 12px/20px var(--gt-font); }
+  & .Nu.S3 .gE .Ca:hover { color: var(--gt-accent); text-decoration: underline; }
+  & .Nu.S3 .gD { color: var(--gt-fg); font-size: 14px; font-weight: 700; }
+  & .Nu.S3 :is(.go, .g3, .g2, .iA, .iB) { color: var(--gt-fg3); font-size: 12px; }
+  & .Nu.S3 :is(.g3, .g3 *) { font-family: var(--gt-mono); } /* the time */
+  & .Nu.S3 img.ajn { border-radius: 50%; }
+  & .aCi[data-gt-initials] { position: relative; }
+  & .aCi[data-gt-initials] img.ajn { opacity: 0; }
+  & .aCi[data-gt-initials]::before {
+    content: attr(data-gt-initials);
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-size: 14px;
+  }
+  /* Message bodies start in the theme's text color; theme.js moves the colors a message
+     brings to the theme's side and zooms a wide one down to the pane. Mail someone wrote
+     (data-gt-written: not a newsletter or a receipt) also takes the theme's type, whatever
+     font the mail program chose, with code kept in a monospace face. */
+  & .a3s { color: var(--gt-fg); overflow-x: auto; }
+  & .a3s .im { color: var(--gt-fg2); } /* quoted text; Gmail makes it purple */
+  & .a3s a { text-underline-offset: 0.2em; text-decoration-thickness: 1px !important; }
+  & .Nu.S3 .a3s[data-gt-written] {
+    font: 14px/1.55 var(--gt-font);
+    overflow-wrap: anywhere;
+    & :not(code, pre, tt, kbd, samp, [style*="mono" i], [style*="courier" i], [style*="consolas" i], [face*="mono" i], [face*="courier" i]) {
+      font-family: inherit !important;
+      line-height: inherit !important;
+    }
+    & :is(code, pre, tt, kbd, samp) { font-family: var(--gt-mono); font-size: 0.93em; }
+    & :is(ul, ol) { padding-left: 1.6em; }
+    & li::marker { color: var(--gt-fg3); }
+  }
+  & .Nu.S3 .ams {
+    height: 34px;
+    margin-right: 8px;
+    padding: 0 16px;
+    border: 1px solid var(--gt-line-strong);
+    border-radius: 999px;
+    background: var(--gt-bg);
+    box-shadow: none;
+    color: var(--gt-fg);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 32px;
+  }
+  & .Nu.S3 .ams:hover {
+    border-color: color-mix(in oklab, var(--gt-place) 60%, transparent);
+    background: color-mix(in oklab, var(--gt-place) 12%, var(--gt-bg));
+  }
+  & .Nu.S3 .ams::before, & .Nu.S3 .wrsVRe { filter: var(--gt-icon); }
+  /* Label chips beside the subject, as in the list; the label and its "×" make one chip. */
+  & .Nu.S3 :is(.hN, .hO) {
+    background: color-mix(in oklab, var(--gt-fg) 9%, transparent) !important;
+    color: var(--gt-fg2) !important;
+  }
+  & .Nu.S3 .hN { border-radius: var(--gt-r-chip) 0 0 var(--gt-r-chip); }
+  & .Nu.S3 .hO { border-radius: 0 var(--gt-r-chip) var(--gt-r-chip) 0; }
+  & .Nu.S3 .hO:hover { background: color-mix(in oklab, var(--gt-fg) 18%, transparent) !important; color: var(--gt-fg) !important; }
+
+  /* ---------- Menus, dialogs and notices ---------- */
+  & .J-M {
+    padding: 6px 0;
+    border: 1px solid var(--gt-line);
+    border-radius: var(--gt-r);
+    background: var(--gt-raised);
+    box-shadow: var(--gt-shadow-pop);
+  }
+  & .J-M .J-N { margin: 0 6px; border-radius: 8px; color: var(--gt-fg); }
+  & .J-M .J-N.J-N-JT { background: color-mix(in oklab, var(--gt-place) 16%, var(--gt-raised)); }
+  & .J-M .J-Kh { border-color: var(--gt-line); }
+  & .Kj-JD {
+    border-radius: 18px;
+    background: var(--gt-raised);
+    box-shadow: var(--gt-shadow-pop);
+    color: var(--gt-fg);
+  }
+  /* Gmail's bottom-left notices ("Konverzace byla archivována" and the like). */
+  & .vh {
+    border-radius: var(--gt-r);
+    background: var(--gt-raised);
+    box-shadow: var(--gt-shadow-pop);
+    color: var(--gt-fg);
+  }
+  & .vh :is([role=button], [role=link], a) { color: var(--gt-accent); }
+
+  /* ---------- Compose: the app's chrome around a sheet of paper ----------
+     The message body stays light, as the recipient will see it; everything around it
+     wears the theme. */
+  & .dw > .jAmAWb:last-child { width: 16px !important; } /* the cards' 16px; Gmail keeps 66px for the rail */
+  & .nH.Hd {
+    overflow: hidden;
+    border-radius: var(--gt-r-card) var(--gt-r-card) 0 0;
+    box-shadow: var(--gt-shadow-pop), 0 0 0 1px var(--gt-line);
+  }
+  & .Hd :is(.l.m, .aaZ, .aDj) { background: var(--gt-raised); color: var(--gt-fg); }
+  & .Hd .l.m { border-radius: 0; }
+  & .Hd .l.m * { color: var(--gt-fg); }
+  & .Hd .l.m :is(.Hm img, button img) { filter: var(--gt-icon); }
+  & .Hd :is(.fX, .aoD) { border-bottom: 1px solid var(--gt-line); }
+  & .Hd :is(.fX, .aoD, .aGb) * { color: var(--gt-fg); }
+  & .Hd :is(.aGb, input.agP, input.aoT) { background: transparent; color: var(--gt-fg); }
+  & .Hd :is(.gO, .aB.gQ, input::placeholder) { color: var(--gt-fg3); }
+  & .Hd .qz { padding-top: 10px; background: transparent; }
+  & .Hd td.Ap {
+    color-scheme: light;
+    padding: 0 16px;
+    border-radius: var(--gt-r);
+    background: #ffffff;
+    color: #1d1d1f;
+  }
+  & .Hd .J-Z { background: var(--gt-bg); box-shadow: inset 0 0 0 1px var(--gt-line); }
+  & .Hd .J-Z * { color: var(--gt-fg); }
+  & .Hd :is(.aaA, .dv, .og, .J-Z-M-I-JG, .J-JN-M-I-JG) { filter: var(--gt-icon); }
+  & .Hd .ac4 { background: transparent; } /* a yellow sheet behind the storage notice */
+  & .Hd .aRS { border-radius: var(--gt-r); background: var(--gt-bg); color: var(--gt-fg); }
+  & .Hd .aRS * { color: inherit; }
+  & .Hd .aRS a, & .Hd .aRS [role=link], & .Hd .aRS [role=button] { color: var(--gt-accent); }
+  & .Hd :is(.aoO, .hG) {
+    background: var(--gt-accent);
+    color: var(--gt-on-accent);
+    box-shadow: none;
+    font-weight: 650;
+  }
+  & .Hd .aoO { border-radius: 999px 0 0 999px; }
+  & .Hd .hG .G-asx {
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m6 8 4 4 4-4Z'/%3E%3C/svg%3E") center / 20px no-repeat;
+  }
+  & .Hd .hG { border-left: 1px solid color-mix(in oklab, var(--gt-on-accent) 25%, transparent); border-radius: 0 999px 999px 0; }
+  & .Hd :is(.aoO, .hG):hover { background: color-mix(in oklab, var(--gt-accent), white 10%); }
+
+  /* ---------- Keyboard focus ---------- */
+  & :is([role=button], [role=tab], [role=link], a):focus-visible {
+    outline: 2px solid var(--gt-accent);
+    outline-offset: 1px;
+  }
+
+  /* ---------- Narrow windows: the folder list folds into an icon rail ---------- */
+  @media (max-width: 1100px) {
+    & .aeN[role=navigation] { width: 64px !important; min-width: 0; }
+    & .aeN :is(.nU, .bsU, .aAw, .CJ) { display: none; }
+    & header#gb .gb_Pd { min-width: 0 !important; padding-right: 0; }
+    & header#gb .gb_Pd::after { display: none; } /* "Pošta"; the mark stays */
+    /* Search still starts where the cards do: past the app rail and the icon rail, or,
+       with the app rail folded away, past the icon rail alone, where the mark gives way. */
+    & header#gb :has(> form[role=search]) { padding-left: 32px; }
+    & .nH:has(> .bkL > .nH > .aUx > .bAw[style*="none"]) header#gb {
+      & .gb_Pd > [role=button]:first-child { margin-right: 8px; }
+      & .gb_hd { display: none; }
+      & :has(> form[role=search]) { padding-left: 0; }
+    }
+    & .aim .TO { width: 48px; margin: 0 8px 1px; }
+    & .aim .TO .TN { padding-left: 14px; }
+    & .aeN .n4 { padding-left: 22px; }
+    & .aKh { padding: 0 4px; }
+    & .aKh .aAy[role=tab] { padding: 0 6px; }
+    & .aKh td.aRy { display: none; } /* an empty 14px cell the three tabs need */
+    & .aKh .aAy .aKx { gap: 6px; }
+    & .T-I-KE { width: 48px; padding: 0; font-size: 0; }
+    & .Nu.S3 h2.hP { font-size: 18px; line-height: 24px; }
+    & .T-I-KE::before { margin: 0; }
+    & [gh=tl] > :is(.Nu.tf, .Nu.S3) { min-width: 0 !important; }
+    & [gh=tm] .T-I::after { display: none; }
+  }
+}
+
+/* ---------- Motion ----------
+   Feedback on everything you touch, and an entrance for everything that appears: rows and
+   folders ripple in, the conversation rises card by card, menus and notices grow out of
+   where they come from, and the first screen assembles itself at length. Only transform
+   and opacity move in bulk; colors fade only on the one element under the pointer. */
+@property --gt-row { syntax: "<integer>"; inherits: true; initial-value: 0; } /* computed on the row, read by its cells */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(#_) {
+    /* Fades for hover and selection. */
+    & :is(.aim .TO, .aim .TO .nU :is(a, span), [gh=tm] .T-I, .Nu.S3 .ams, .J-M .J-N, .aKh .aKz, form[role=search], header#gb a.gb_C) {
+      transition: background-color var(--gt-mid) var(--gt-out), color var(--gt-mid) var(--gt-out),
+        border-color var(--gt-mid) var(--gt-out), box-shadow var(--gt-mid) var(--gt-out);
+    }
+    & tr.zA::after { transition: background-color var(--gt-fast) var(--gt-out); }
+
+    /* Compose stays put: it brightens, presses in, and its pencil scribbles. */
+    & .T-I-KE { transition: scale var(--gt-fast) var(--gt-out), background-color var(--gt-mid) var(--gt-out); }
+    & .T-I-KE:hover::before { animation: gt-scribble 700ms var(--gt-out); }
+    & .T-I-KE:active { scale: .97; }
+
+    /* Folders ripple in on load; their icon springs on hover and pops when chosen. Gmail
+       builds the folders a second time a moment after the first; --gt-age (theme.js: how
+       long ago this folder first showed) puts the new row where the old one was in its
+       entrance, which by then is the end. */
+    & .aim { animation: gt-from-left var(--gt-slow) var(--gt-out) backwards; animation-delay: calc(min(sibling-index(), 20) * var(--gt-step) - var(--gt-age, 0ms)); }
+    & .aim .qj { transition: scale var(--gt-mid) var(--gt-back), rotate var(--gt-mid) var(--gt-back); }
+    & .aim .TO:hover .qj { scale: 1.2; rotate: -10deg; }
+    & .aim .TO.nZ .qj { animation: gt-pop 560ms var(--gt-back); }
+    & .aim .TO .nU { transition: translate var(--gt-mid) var(--gt-out); }
+    & .aim .TO:hover .nU { translate: 3px 0; }
+    & .aim .TO:active { scale: .97; transition: scale var(--gt-fast) var(--gt-out); }
+    & .aim .TO .bsU { animation: gt-pop-in 420ms var(--gt-back) backwards; animation-delay: calc(240ms - var(--gt-age, 0ms)); }
+
+    /* The tab pill slides and recolors. */
+    & .aKh::after {
+      transition: left 420ms var(--gt-out), width 420ms var(--gt-out), background-color 420ms var(--gt-out);
+    }
+
+    /* Toolbar buttons press in; their icons spring. */
+    & [gh=tm] .T-I { transition-property: background-color, color, scale; transition-duration: var(--gt-mid), var(--gt-mid), var(--gt-fast); }
+    & [gh=tm] .T-I:active { scale: .94; }
+    & [gh=tm] :is(.asa, .T-I-J3) { transition: scale var(--gt-mid) var(--gt-back); }
+    & [gh=tm] .T-I:hover :is(.asa, .T-I-J3) { scale: 1.15; }
+
+    /* Rows ripple in, top first; the first screens' worth only. A row's place in the
+       ripple (--gt-row) also times what happens inside it. */
+    & table.F > tbody > tr.zA { --gt-row: min(sibling-index(), 18); }
+    & table.F > tbody > tr.zA:nth-child(-n+24) {
+      animation: gt-rise var(--gt-slow) var(--gt-out) backwards;
+      animation-delay: calc(var(--gt-row) * var(--gt-step));
+    }
+    /* Avatar and checkbox trade places with a spring. */
+    & tr.zA > :is(td.PF, td.oZ-x3) { transition: opacity var(--gt-fast) var(--gt-out), scale var(--gt-mid) var(--gt-back); }
+    & tr.zA > td.oZ-x3 { scale: .5; }
+    & :is(tr.zA:hover, tr.zA.x7, table.F:has(tr.x7) tr.zA) > td.oZ-x3 { scale: 1; }
+    & :is(tr.zA:hover, tr.zA.x7, table.F:has(tr.x7) tr.zA) > td.PF { scale: .5; }
+    & tr.zA > td.oZ-x3 [role=checkbox][aria-checked=true] { animation: gt-pop 420ms var(--gt-back); }
+    /* Gmail swaps the avatar's cell for a new one after load; --gt-age keeps the ring drawn. */
+    & tr.zA.zE > td.PF { animation: gt-ring 700ms var(--gt-out) backwards; animation-delay: calc(var(--gt-row) * var(--gt-step) + 200ms - var(--gt-age, 0ms)); }
+    /* Hover actions slide in one after another; each grows under the pointer. */
+    & tr.zA > td.bq4 { animation: gt-from-right var(--gt-mid) var(--gt-out); }
+    & tr.zA > td.bq4 .bqX { transition: scale var(--gt-mid) var(--gt-back); animation: gt-pop-in 320ms var(--gt-back) backwards; animation-delay: calc(sibling-index() * 35ms); }
+    & tr.zA > td.bq4 .bqX:hover { scale: 1.2; }
+    & tr.zA > td.bq4 .bqX:active { scale: .9; }
+    /* The star turns as it lights. */
+    & tr.zA > td.apU .T-KT { transition: opacity var(--gt-fast) var(--gt-out), scale var(--gt-mid) var(--gt-back), rotate var(--gt-slow) var(--gt-back); }
+    & tr.zA > td.apU .T-KT:hover { scale: 1.3; rotate: 72deg; }
+    & tr.zA > td.apU .T-KT-Jp { animation: gt-pop 520ms var(--gt-back); }
+
+    /* The conversation rises: subject first, then each message. */
+    & .Nu.S3 .a98 > .nH:has(.ha) { animation: gt-rise var(--gt-slow) var(--gt-out) backwards; }
+    & .Nu.S3 .aHU [role=listitem] {
+      animation: gt-rise var(--gt-slow) var(--gt-out) backwards;
+      animation-delay: calc(min(sibling-index(), 6) * 50ms + 60ms);
+    }
+    & .Nu.S3 .ams { transition-property: background-color, border-color, scale; transition-duration: var(--gt-mid), var(--gt-mid), var(--gt-fast); }
+    & .Nu.S3 .ams:active { scale: .96; }
+    & .Nu.S3 .ams::before { transition: translate var(--gt-mid) var(--gt-back); }
+    & .Nu.S3 .ams:hover::before { translate: -3px 0; }
+
+    /* Menus grow from their button, dialogs settle, notices bounce up. */
+    & .J-M { animation: gt-drop 200ms var(--gt-out); transform-origin: top; }
+    & .Kj-JD { animation: gt-settle 260ms var(--gt-out); }
+    & .vh { animation: gt-toast 460ms var(--gt-back); }
+
+    /* Header and app rail. */
+    & header#gb .gb_hd::before { transition: rotate var(--gt-slow) var(--gt-back), scale var(--gt-mid) var(--gt-back); }
+    & header#gb .gb_Pd:hover .gb_hd::before { rotate: -12deg; scale: 1.1; }
+    & header#gb .FI .FH { transition: rotate 600ms var(--gt-back); }
+    & header#gb .FI:hover .FH { rotate: 90deg; }
+    & header#gb a.gb_C { transition-property: box-shadow, scale; transition-duration: var(--gt-mid); transition-timing-function: var(--gt-back); }
+    & header#gb a.gb_C:hover { scale: 1.06; }
+    & .aUx .bse-bvF-I { transition: filter var(--gt-mid) var(--gt-out), opacity var(--gt-mid) var(--gt-out), scale var(--gt-mid) var(--gt-back); }
+    & .aUx .bse-bvF-I:hover { scale: 1.14; }
+    & #loading::after { animation: gt-breathe 900ms ease-in-out infinite alternate; }
+
+    /* ---------- Launch ----------
+       The first screen after Gmail loads (data-gt-launch, which theme.js removes once it
+       has played) assembles itself from an empty page over about three seconds: the menu
+       and the mark spin in, the header and the rail follow, compose grows and scribbles,
+       the folders ripple top to bottom, the toolbar and tabs drop in, then the rows and the
+       reading pane; counts, the storage meter and a waiting notice come last. Animations
+       wait while Gmail's loading screen still covers the page. Shared keyframes only get
+       longer timing here, so nothing replays when the attribute leaves. Nothing slides
+       past a scrolling edge, where it would flash a scrollbar. */
+    &:has(> body > #loading:not([style*="none"])) body > :not(#loading) *,
+    &:has(> body > #loading:not([style*="none"])) body > :not(#loading) *::before,
+    &:has(> body > #loading:not([style*="none"])) body > :not(#loading) *::after {
+      animation-play-state: paused !important; /* :is() cannot hold the pseudo-elements */
+    }
+    &[data-gt-launch] {
+      --gt-l: 820ms;   /* one launch entrance */
+      --gt-ls: 46ms;   /* the stagger between neighbors */
+      & header#gb .gb_Pd > [role=button] { animation: gt-pop-in 640ms var(--gt-back) 40ms backwards; } /* the menu */
+      & header#gb .gb_hd::before { animation: gt-spin-in 1000ms var(--gt-back) backwards; }
+      & header#gb .gb_Pd::after { animation: gt-from-left var(--gt-l) var(--gt-out) 160ms backwards; }
+      & form[role=search] { transform-origin: left center; animation: gt-grow-x var(--gt-l) var(--gt-out) 220ms backwards; }
+      & header#gb .FI { animation: gt-pop-in 720ms var(--gt-back) 380ms backwards; }
+      & header#gb a.gb_C { animation: gt-pop-in 720ms var(--gt-back) 480ms backwards; }
+      & .aUx .bAw::before { animation: gt-pop-in 760ms var(--gt-back) 240ms backwards; }
+      & .aUx .bse-bvF-I { animation: gt-drop-in 760ms var(--gt-out) backwards; animation-delay: calc(280ms + min(sibling-index(), 8) * 80ms); }
+      & .T-I-KE { animation: gt-grow 900ms var(--gt-back) 320ms backwards; }
+      & .T-I-KE::before { animation: gt-scribble 900ms var(--gt-out) 1150ms; }
+      /* The folder column, top to bottom, by the place theme.js gives each piece (--gt-i). */
+      & :is(.aim, .n6, .aAw) { animation: gt-from-left var(--gt-l) var(--gt-out) backwards; animation-delay: calc(440ms + min(var(--gt-i, 1), 24) * var(--gt-ls) - var(--gt-age, 0ms)); }
+      & .aim .TO .bsU { animation-duration: 640ms; animation-delay: calc(1350ms - var(--gt-age, 0ms)); }
+      & .kpjYwe { animation: gt-drop 800ms var(--gt-out) backwards; } /* Google adds it late; no wait on top */
+      & [role=main] > [gh=tm] { animation: gt-drop 800ms var(--gt-out) 460ms backwards; }
+      & .aKh { animation: gt-drop 800ms var(--gt-out) 540ms backwards; }
+      & .aKh::after { animation: gt-grow 700ms var(--gt-back) 720ms backwards; } /* the tab pill */
+      & .aKh td.aRz { --gt-row: sibling-index(); } /* each tab is alone in its cell */
+      & .aKh [role=tab] { animation: gt-from-left 700ms var(--gt-out) backwards; animation-delay: calc(600ms + min(var(--gt-row), 6) * 90ms - var(--gt-age, 0ms)); }
+      & [gh=tl] > .Nu.tf { animation: gt-fade 700ms var(--gt-out) 560ms backwards; }
+      & table.F > tbody > tr.zA:nth-child(-n+24) { animation-duration: var(--gt-l); animation-delay: calc(700ms + var(--gt-row) * var(--gt-ls)); }
+      & tr.zA > td.PF { animation: gt-pop-in 640ms var(--gt-back) backwards; animation-delay: calc(880ms + var(--gt-row) * var(--gt-ls) - var(--gt-age, 0ms)); }
+      & tr.zA.zE > td.PF {
+        animation: gt-ring 900ms var(--gt-out) backwards, gt-pop-in 640ms var(--gt-back) backwards;
+        animation-delay: calc(1180ms + var(--gt-row) * var(--gt-ls) - var(--gt-age, 0ms)), calc(880ms + var(--gt-row) * var(--gt-ls) - var(--gt-age, 0ms));
+      }
+      & [gh=tl] > .Nu.S3 { animation: gt-settle 900ms var(--gt-out) 640ms backwards; }
+      & .Nu.S3 .a98 > .nH:has(.ha) { animation-duration: var(--gt-l); animation-delay: 760ms; }
+      & .Nu.S3 .aHU [role=listitem] { animation-duration: var(--gt-l); animation-delay: calc(min(sibling-index(), 6) * 90ms + 860ms); }
+      & .Nu.S3 .apb::before { animation: gt-spin-in 1000ms var(--gt-back) 900ms backwards; }
+      & .Nu.S3 .aiA { transform-origin: left; animation: gt-fill 1400ms var(--gt-out) 1200ms backwards; } /* storage used */
+      & .vh { animation: gt-toast 700ms var(--gt-back) 1900ms backwards; } /* a notice waits for the end */
+    }
+  }
+
+  @keyframes gt-rise { from { opacity: 0; translate: 0 10px; } }
+  @keyframes gt-fade { from { opacity: 0; } }
+  @keyframes gt-fill { from { scale: 0 1; } }
+  @keyframes gt-grow { from { opacity: 0; scale: .8; } }
+  @keyframes gt-grow-x { from { opacity: 0; scale: .94 1; } }
+  @keyframes gt-drop-in { from { opacity: 0; translate: 0 -14px; } }
+  @keyframes gt-spin-in { from { opacity: 0; scale: .4; rotate: -90deg; } }
+  @keyframes gt-from-left { from { opacity: 0; translate: -12px 0; } }
+  @keyframes gt-from-right { from { opacity: 0; translate: 10px 0; } }
+  @keyframes gt-pop { 35% { scale: 1.32; } }
+  @keyframes gt-pop-in { from { opacity: 0; scale: .4; } }
+  @keyframes gt-ring { from { outline-offset: 8px; outline-color: transparent; } }
+  @keyframes gt-scribble { 20% { rotate: -16deg; } 45% { rotate: 12deg; } 70% { rotate: -6deg; } }
+  @keyframes gt-drop { from { opacity: 0; scale: .96; translate: 0 -6px; } }
+  @keyframes gt-settle { from { opacity: 0; scale: .97; } }
+  @keyframes gt-toast { from { opacity: 0; translate: 0 18px; scale: .94; } }
+  @keyframes gt-breathe { to { scale: 1.1; opacity: .75; } }
+}

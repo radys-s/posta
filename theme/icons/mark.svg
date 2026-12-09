@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- Pošta's mark, as gmail.css draws it in Gmail's header: an envelope cut out of a tile.
+       Render the PNGs with: for n in 16 32 48 128; do rsvg-convert -w $n -h $n mark.svg -o $n.png; done -->
+  <mask id="envelope">
+    <rect width="24" height="24" fill="white"/>
+    <g transform="translate(12 12) scale(.64) translate(-12 -12)" fill="none" stroke="black"
+       stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/>
+      <path d="m4.5 7.5 7.5 5.5 7.5-5.5"/>
+    </g>
+  </mask>
+  <rect width="24" height="24" rx="7" fill="#ff9f0a" mask="url(#envelope)"/>
+</svg>
