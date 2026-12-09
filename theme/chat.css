@@ -1,0 +1,85 @@
+/* Pošta for Google Chat inside Gmail
+   Gmail shows Chat (the rail's flyout and the full Chat view) in chat.google.com frames,
+   which gmail.css cannot reach. chat.js loads this file and omarchy.css into those frames
+   only. Chat draws itself with Material 3 color tokens (--gm3-sys-color-*) and redefines
+   the whole set on a dozen of its own components, so the theme sets them on every element,
+   with the weight of an ID. The defaults below match gmail.css; omarchy.css loads after
+   this file and replaces them with the current Omarchy theme. */
+
+:root:not(#_) {
+  color-scheme: light dark;
+  --gt-dark: 0;
+  --gt-bg: light-dark(#ffffff, #1c1c1e);
+  --gt-backdrop: light-dark(#ececf0, #0e0e10);
+  --gt-fg: light-dark(#1d1d1f, #f5f5f7);
+  --gt-muted: #8e8e93;
+  --gt-accent: light-dark(#c25700, #ff9f0a);
+  --gt-red: light-dark(#d02f27, #ff5f4a);
+  --gt-green: light-dark(#2e7a35, #8fd694);
+  --gt-font: "Adwaita Sans", Inter, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(#_) { --gt-dark: 1; }
+}
+
+:root:not(#_), :root:not(#_) * {
+  --gt-raised: color-mix(in oklab, var(--gt-bg), light-dark(#ffffff, var(--gt-fg)) calc(60% - 52% * var(--gt-dark)));
+  --gt-fg2: color-mix(in oklab, var(--gt-fg) calc(86% - 8% * var(--gt-dark)), var(--gt-bg));
+  --gt-fg3: color-mix(in oklab, var(--gt-fg) calc(74% - 14% * var(--gt-dark)), var(--gt-bg));
+  --gt-on-accent: color-mix(in oklab, lch(from var(--gt-accent) calc((50 - l) * infinity) 0 0) 85%, var(--gt-accent));
+
+  --gm3-sys-color-background: var(--gt-raised);
+  --gm3-sys-color-on-background: var(--gt-fg);
+  --gm3-sys-color-surface: var(--gt-raised);
+  --gm3-sys-color-surface-bright: var(--gt-raised);
+  --gm3-sys-color-surface-container-lowest: var(--gt-raised);
+  --gm3-sys-color-surface-container-low: color-mix(in oklab, var(--gt-raised), var(--gt-fg) 3%);
+  --gm3-sys-color-surface-container: color-mix(in oklab, var(--gt-raised), var(--gt-fg) 5%);
+  --gm3-sys-color-surface-container-high: color-mix(in oklab, var(--gt-raised), var(--gt-fg) 8%);
+  --gm3-sys-color-surface-container-highest: color-mix(in oklab, var(--gt-raised), var(--gt-fg) 11%);
+  --gm3-sys-color-surface-dim: var(--gt-bg);
+  --gm3-sys-color-surface-variant: color-mix(in oklab, var(--gt-raised), var(--gt-fg) 10%);
+  --gm3-sys-color-on-surface: var(--gt-fg);
+  --gm3-sys-color-on-surface-variant: var(--gt-fg2);
+  --gm3-sys-color-outline: var(--gt-fg3);
+  --gm3-sys-color-outline-variant: color-mix(in oklab, var(--gt-raised), var(--gt-fg) 16%);
+  --gm3-sys-color-inverse-surface: var(--gt-fg);
+  --gm3-sys-color-inverse-on-surface: var(--gt-bg);
+  --gm3-sys-color-inverse-primary: var(--gt-accent);
+
+  --gm3-sys-color-primary: var(--gt-accent);
+  --gm3-sys-color-on-primary: var(--gt-on-accent);
+  --gm3-sys-color-primary-container: color-mix(in oklab, var(--gt-raised), var(--gt-accent) 20%);
+  --gm3-sys-color-on-primary-container: var(--gt-fg);
+  --gm3-sys-color-primary-fixed: color-mix(in oklab, var(--gt-raised), var(--gt-accent) 20%);
+  --gm3-sys-color-primary-fixed-dim: var(--gt-accent);
+  --gm3-sys-color-on-primary-fixed: var(--gt-fg);
+  --gm3-sys-color-on-primary-fixed-variant: var(--gt-fg);
+  --gm3-sys-color-secondary: var(--gt-accent);
+  --gm3-sys-color-on-secondary: var(--gt-on-accent);
+  --gm3-sys-color-secondary-container: color-mix(in oklab, var(--gt-raised), var(--gt-accent) 16%);
+  --gm3-sys-color-on-secondary-container: var(--gt-fg);
+  --gm3-sys-color-secondary-fixed: color-mix(in oklab, var(--gt-raised), var(--gt-accent) 16%);
+  --gm3-sys-color-secondary-fixed-dim: var(--gt-accent);
+  --gm3-sys-color-on-secondary-fixed: var(--gt-fg);
+  --gm3-sys-color-on-secondary-fixed-variant: var(--gt-fg);
+  --gm3-sys-color-tertiary: var(--gt-green);
+  --gm3-sys-color-on-tertiary: var(--gt-bg);
+  --gm3-sys-color-tertiary-container: color-mix(in oklab, var(--gt-raised), var(--gt-green) 18%);
+  --gm3-sys-color-on-tertiary-container: var(--gt-fg);
+  --gm3-sys-color-tertiary-fixed: color-mix(in oklab, var(--gt-raised), var(--gt-green) 18%);
+  --gm3-sys-color-tertiary-fixed-dim: var(--gt-green);
+  --gm3-sys-color-on-tertiary-fixed: var(--gt-fg);
+  --gm3-sys-color-on-tertiary-fixed-variant: var(--gt-fg);
+  --gm3-sys-color-error: var(--gt-red);
+  --gm3-sys-color-on-error: var(--gt-bg);
+  --gm3-sys-color-error-container: color-mix(in oklab, var(--gt-raised), var(--gt-red) 20%);
+  --gm3-sys-color-on-error-container: var(--gt-fg);
+}
+
+:root:not(#_) {
+  & body { background: var(--gt-raised); color: var(--gt-fg); }
+  /* Chat's text in the desktop's face, as in Gmail; Chat's icons are SVGs. */
+  & :where(body, body *):not(svg, svg *) { font-family: var(--gt-font); }
+  & ::selection { background: color-mix(in oklab, var(--gt-accent) 35%, transparent); }
+}

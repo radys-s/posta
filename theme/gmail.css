@@ -351,11 +351,23 @@
   & header#gb .lJradf:hover { box-shadow: inset 0 0 0 1px var(--gt-line-strong); }
   & header#gb .lJradf .C2Qm1d { color: var(--gt-fg2); }
   & .aeN.a6o .XU:not(:empty) {
+    box-sizing: border-box;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
     border-radius: 999px;
     background: var(--gt-accent);
+    box-shadow: 0 0 0 2px var(--gt-backdrop); /* cut out of the pill under it */
     color: var(--gt-on-accent);
-    font: 700 10px/20px var(--gt-mono);
+    font: 700 10px/18px var(--gt-mono);
   }
+  /* Hovering Chat or Meet opens a flyout (chat.css themes its frame): Gmail marks the item
+     with a light layer and an arrow pointing at the flyout. */
+  & .aeN.a6o .V6::after { background: transparent; }
+  & .aeN.a6o .Xa.aIk .V6 { background: color-mix(in oklab, var(--gt-accent) 20%, transparent); }
+  & .aeN.a6o .Xa.aIk .apW { color: var(--gt-fg); }
+  & .aTV { display: none; } /* the arrow; Gmail keeps one per rail item, not all in the column */
+  & .aqn.aJu { background: var(--gt-raised); box-shadow: var(--gt-shadow-pop); }
 
   /* ---------- App rail: Gmail's side panel moves to the left edge ---------- */
   & .bkL > .nH:has(> .aUx) { order: -1; }
@@ -1090,6 +1102,9 @@
   @media (max-width: 1100px) {
     & .aeN[role=navigation]:not(.a6o) { width: 64px !important; min-width: 0; }
     & .aqn { flex: none; width: 76px !important; min-width: 0; } /* the folders' column beside the Chat rail; its content sits 12px in */
+    /* An open Chat flyout keeps that 76px place and floats its 256px panel over the list. */
+    & .aqn.aJu { position: relative; z-index: 5; overflow: visible; background: none; box-shadow: none; }
+    & .aqn.aJu .ij { border-radius: var(--gt-r-card); background: var(--gt-raised); box-shadow: var(--gt-shadow-pop); overflow: hidden; }
     & :is(.aeN, .aqn) :is(.nU, .bsU, .aAw, .CJ) { display: none; }
     & header#gb .gb_Pd { min-width: 0 !important; padding-right: 0; }
     & header#gb .gb_Pd::after { display: none; } /* "Pošta"; the mark stays */
