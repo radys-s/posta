@@ -172,7 +172,7 @@
   /* ---------- Page and type ---------- */
   & body { background: var(--gt-backdrop); color: var(--gt-fg); }
   & * { scrollbar-width: thin; scrollbar-color: var(--gt-line-strong) transparent; }
-  & ::selection { background: color-mix(in oklab, var(--gt-accent) 38%, transparent); }
+  & ::selection { background: var(--gt-selection); }
   /* The desktop's text face everywhere except inside messages and the compose editor,
      which keep the sender's and the writer's fonts. */
   & :where(body, body *):not(.a3s, .a3s *, .editable, .editable *) { font-family: var(--gt-font); }
@@ -1016,7 +1016,7 @@
   & .Hd :is(.fX, .aoD) { border-bottom: 1px solid var(--gt-line); }
   & .Hd :is(.fX, .aoD, .aGb) * { color: var(--gt-fg); }
   & .Hd :is(.aGb, input.agP, input.aoT) { background: transparent; color: var(--gt-fg); }
-  & .Hd :is(.gO, .aB.gQ, input::placeholder) { color: var(--gt-fg3); }
+  & .Hd :is(.gO, .aB.gQ), & .Hd input::placeholder { color: var(--gt-fg3); }
   & .Hd .qz { padding-top: 10px; background: transparent; }
   & .Hd td.Ap {
     color-scheme: light;

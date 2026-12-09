@@ -135,3 +135,13 @@ test("a rebuilt folder row or avatar starts its entrance where the first one was
   assert.deepEqual(cell.style.props, {});
   assert.deepEqual(swapped.style.props, { "--gt-age": "2700ms" });
 });
+
+test("gmail.css keeps pseudo-elements out of :is() and :where()", () => {
+  // Those lists are forgiving: Chrome drops a ::placeholder or ::before inside them without
+  // a word, and the rule silently misses. Write the pseudo-element as its own selector.
+  const css = readFileSync(new URL("gmail.css", import.meta.url), "utf8");
+  const bad = [...css.matchAll(/:(?:is|where)\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g)]
+    .filter((m) => m[1].includes("::"))
+    .map((m) => `line ${css.slice(0, m.index).split("\n").length}: ${m[0]}`);
+  assert.deepEqual(bad, []);
+});
