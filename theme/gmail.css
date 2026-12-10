@@ -396,12 +396,16 @@
   /* ---------- The main column: cards on the backdrop ---------- */
   & .bkK, & .bkK > .nH { border-radius: 0; background: transparent; }
   & [role=main] { background: transparent; }
-  & [role=main]:not(:has(> [gh=tl])) { border-radius: var(--gt-r-card); background: var(--gt-bg); }
+  /* Settings and other pages are one card; a conversation is a stack of its own cards. */
+  & [role=main]:not(:has(> [gh=tl], > .g.id)) { border-radius: var(--gt-r-card); background: var(--gt-bg); }
+  /* Without a reading pane Gmail runs the list to the window edge; it ends on the toolbar
+     card's 16px instead, and the tabs take the list's width. */
+  & [role=main]:has(> [gh=tl] > .Nu.S3[style*="flex-grow: 0;"]) > [gh=tl] { margin-right: 16px; }
 
   /* ---------- Toolbar ----------
      One 34px line of buttons in a 48px card. The left inset puts the select-all box over
      the rows' checkboxes; the right one ends the last icon on the pane's 20px inset. */
-  & [role=main] > [gh=tm] {
+  & :is([role=main], .aeH) > [gh=tm] {
     box-sizing: border-box;
     align-items: center;
     width: auto;
@@ -650,11 +654,12 @@
   & tr.zA > td.PF {
     grid-area: av;
     justify-self: start;
+    align-self: center; /* on the middle of the three lines, where the unread bar is */
     display: grid;
     place-items: center;
     width: 34px;
     height: 34px;
-    margin: 3px 0 0 18px;
+    margin: 0 0 0 18px;
     border-radius: 50%;
   }
   /* Gmail draws its keyboard-cursor bar in this cell's ::before; the initials take it over. */
@@ -679,12 +684,13 @@
   & tr.zA > td.oZ-x3 {
     grid-area: av;
     justify-self: start;
+    align-self: center; /* on the middle of the three lines, where the unread bar is */
     z-index: 1;
     display: grid;
     place-items: center;
     width: 34px;
     height: 34px;
-    margin: 3px 0 0 18px;
+    margin: 0 0 0 18px;
     opacity: 0;
   }
   & tr.zA > td.oZ-x3 [role=checkbox] { filter: var(--gt-icon); }
@@ -842,6 +848,9 @@
     border-radius: var(--gt-r-card);
     background: var(--gt-bg);
   }
+  /* Gmail's conversation scroller always keeps its 10px scrollbar (overflow-y: scroll), so a
+     6px inset ends the cards on the toolbar card's edge, 16px from the window. */
+  & [role=main] > .g.id .a98.iY { padding-right: 6px; }
   & :is(.Nu.S3, [role=main] > .g.id) .byY { padding: 0; } /* Gmail indents the subject past the avatars */
   /* In a narrow pane the five actions go under the subject, which then has the card's width
      and no longer breaks inside words. */
@@ -1062,6 +1071,18 @@
   & .Hd :is(.fX, .aoD) { border-bottom: 1px solid var(--gt-line); }
   & .Hd :is(.fX, .aoD, .aGb) * { color: var(--gt-fg); }
   & .Hd :is(.aGb, input.agP, input.aoT) { background: transparent; color: var(--gt-fg); }
+  /* Recipients: Gmail draws each one as a white pill on a white strip, under the theme's
+     light text. They become pills of the compose chrome, the × in the secondary text. */
+  & .Hd .agh { background: transparent; }
+  & .Hd .afV {
+    background: color-mix(in oklab, var(--gt-fg) 10%, var(--gt-raised));
+    box-shadow: inset 0 0 0 1px var(--gt-line);
+  }
+  & .Hd .afV:hover { background: color-mix(in oklab, var(--gt-fg) 16%, var(--gt-raised)); }
+  & .Hd .afV:focus-within, & .Hd .afV[aria-selected=true] { box-shadow: inset 0 0 0 1px var(--gt-accent); }
+  & .Hd .afV .akl { color: var(--gt-fg); }
+  & .Hd .afV .afY { color: var(--gt-fg3); fill: currentColor; }
+  & .Hd .afV .afX:hover .afY { color: var(--gt-fg); }
   & .Hd :is(.gO, .aB.gQ), & .Hd input::placeholder { color: var(--gt-fg3); }
   & .Hd .qz { padding-top: 10px; background: transparent; }
   & .Hd td.Ap {
